@@ -4,53 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Software Testing Suite: Quality Assurance & CI/CD for a MERN eCommerce Platform | Blog</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="style.css" />
-    <!-- Highlight.js for beautiful code syntax highlighting -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
-    <script>hljs.highlightAll();</script>
+    <link rel="stylesheet" href="enhance-pages.css" />
     <script>
-      tailwind.config = {
-        darkMode: "class",
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ["Inter", "sans-serif"],
-            },
-            colors: {
-              primary: "#6366f1",
-              secondary: "#0f172a",
-              accent: "#ec4899",
-            },
-          },
-        },
-      };
+      /* apply the saved theme before first paint (same key as index) */
+      if (localStorage.getItem("theme") === "dark") document.documentElement.classList.add("dark");
     </script>
+    <!-- Highlight.js for beautiful code syntax highlighting -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/dockerfile.min.js"></script>
+    <script>hljs.highlightAll();</script>
     <style>
-      .blog-bg {
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        background:
-          radial-gradient(circle at 15% 15%, rgba(99,102,241,0.05), transparent 30%),
-          radial-gradient(circle at 85% 85%, rgba(236,72,153,0.04), transparent 30%);
-      }
       .lightbox-diagram {
         cursor: zoom-in;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-      }
-      .lightbox-diagram:hover {
-        transform: scale(1.01);
-        box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.15);
       }
       .blog-carousel-main {
         min-height: 280px;
@@ -74,22 +43,6 @@
         max-height: none !important;
         cursor: zoom-out;
       }
-      /* Highlight inline code */
-      :not(pre) > code {
-        background-color: rgba(99, 102, 241, 0.08);
-        color: #ec4899;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 0.85em;
-        font-weight: 600;
-        padding: 0.15em 0.35em;
-        border-radius: 0.25rem;
-        border: 1px solid rgba(99, 102, 241, 0.15);
-      }
-      .dark :not(pre) > code {
-        background-color: rgba(236, 72, 153, 0.12);
-        color: #f472b6;
-        border-color: rgba(236, 72, 153, 0.2);
-      }
       /* Code block styling */
       pre {
         position: relative;
@@ -107,123 +60,107 @@
         line-height: 1.6 !important;
       }
     </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" />
+    <!-- theme.css must stay the LAST stylesheet: design system for round 5 -->
+    <link rel="stylesheet" href="theme.css" />
+    <!-- Tailwind utilities prebuilt from the same config (replaces the Play CDN). Keep last in <head>: same cascade as before. -->
+    <link rel="stylesheet" href="tailwind-pages.css" />
   </head>
-  <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-sans antialiased transition-colors duration-300">
+  <body class="pg-page">
     <!-- Reading Progress Bar -->
-    <div class="fixed top-0 left-0 h-1 bg-gradient-to-r from-primary to-accent z-[100] transition-all duration-100" id="reading-progress" style="width: 0%"></div>
+    <div id="reading-progress" class="pg-progress" style="width: 0%" aria-hidden="true"></div>
 
     <!-- Navbar -->
-    <nav class="sticky top-0 z-50 bg-white/90 dark:bg-slate-950/90 dark:border-b dark:border-white/5 backdrop-blur-md shadow-sm">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-16">
-          <a href="index.html" class="text-2xl font-bold text-gray-900 dark:text-white tracking-tighter">
-            Kiet<span class="text-primary">nehi</span>.
-          </a>
-          <div class="flex items-center gap-2 sm:gap-4">
-            <a
-              href="blog.html"
-              class="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg border border-slate-200 dark:border-white/10 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-primary hover:text-primary transition"
-            >
-              <i class="fas fa-arrow-left"></i>
-              <span id="back-to-articles-text">Back to Blog</span>
-            </a>
-            <button
-              id="theme-toggle"
-              class="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition"
-              title="Toggle theme"
-            >
-              <i class="fas fa-moon dark:hidden"></i>
-              <i class="fas fa-sun hidden dark:inline"></i>
-            </button>
+    <nav class="pg-nav" id="navbar">
+      <div class="t-container pg-nav-inner">
+        <a href="index.html" class="ui-nav-logo" aria-label="Kietnehi, back to the portfolio">
+          <span class="ui-nav-logo-mark" aria-hidden="true"></span><span>Kietnehi</span>
+        </a>
+        <div class="ui-nav-links">
+          <div class="pg-nav-menu">
+            <a href="index.html" class="nav-link" data-en="Portfolio" data-vi="Trang chủ">Portfolio</a>
+            <a href="index.html#projects" class="nav-link" data-en="Projects" data-vi="Dự án">Projects</a>
+            <a href="certificates.html" class="nav-link" data-en="Certificates" data-vi="Chứng chỉ">Certificates</a>
+            <a href="blog.html" class="nav-link nav-link-active" aria-current="page" data-en="Blog" data-vi="Blog">Blog</a>
           </div>
+          <div class="pg-nav-actions">
+            <button id="theme-toggle" type="button" class="ui-nav-icon-btn" title="Toggle theme" aria-label="Toggle theme"><i class="fas fa-moon dark:hidden" aria-hidden="true"></i><i class="fas fa-sun hidden dark:inline" aria-hidden="true"></i></button>
+            <button type="button" class="ui-nav-icon-btn ui-nav-lang" data-pg-lang title="Change language" aria-label="Change language"><span class="pg-lang-text">VI</span></button>
+            <a href="index.html#contact" class="t-btn t-btn--primary t-btn--sm ui-nav-cta" data-en="Contact" data-vi="Liên hệ">Contact</a>
+          </div>
+        </div>
+        <div class="ui-nav-mobile-ctrls">
+          <button id="theme-toggle-mobile" type="button" class="ui-nav-icon-btn" aria-label="Toggle theme"><i class="fas fa-moon dark:hidden" aria-hidden="true"></i><i class="fas fa-sun hidden dark:inline" aria-hidden="true"></i></button>
+          <button type="button" class="ui-nav-icon-btn ui-nav-lang" data-pg-lang aria-label="Change language"><span class="pg-lang-text">VI</span></button>
+          <button id="mobile-menu-btn" type="button" class="ui-nav-icon-btn ui-nav-burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><i class="fas fa-bars text-base"></i></button>
+        </div>
+      </div>
+      <div class="ui-mobile-menu hidden" id="mobile-menu">
+        <div class="t-container ui-mm-panel">
+          <a href="index.html" class="ui-mm-link"><span data-en="Portfolio" data-vi="Trang chủ">Portfolio</span></a>
+          <a href="index.html#projects" class="ui-mm-link"><span data-en="Projects" data-vi="Dự án">Projects</span></a>
+          <a href="certificates.html" class="ui-mm-link"><span data-en="Certificates" data-vi="Chứng chỉ">Certificates</span></a>
+          <a href="blog.html" class="ui-mm-link is-active" aria-current="page"><span data-en="Blog" data-vi="Blog">Blog</span></a>
+          <a href="index.html#contact" class="t-btn t-btn--primary ui-mm-cta"><span data-en="Contact" data-vi="Liên hệ">Contact</span></a>
         </div>
       </div>
     </nav>
 
     <!-- Main Content -->
-    <main class="py-12 sm:py-16 md:py-20 relative overflow-hidden min-h-[calc(100vh-4rem)]">
-      <div class="blog-bg" aria-hidden="true"></div>
-      
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 relative z-10">
-        <!-- Breadcrumb, Metadata & Language Switcher -->
-        <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-            <a href="blog.html" class="hover:text-primary transition">Blog</a>
-            <i class="fas fa-chevron-right text-[8px]"></i>
-            <span class="text-primary font-semibold">Software Testing</span>
-            <span class="mx-1">•</span>
+    <main class="pg-post">
+      <div class="t-container pg-post-wrap">
+        <!-- Article header: breadcrumb + title + author -->
+        <header id="pg-article-head">
+          <div class="pg-crumbs">
+            <a href="blog.html">Blog</a>
+            <span class="pg-sep" aria-hidden="true">/</span>
+            <span>Software Testing</span>
+            <span class="pg-sep" aria-hidden="true">·</span>
             <span>July 9, 2026</span>
-            <span class="mx-1">•</span>
-            <span>10 min read</span>
+            <span class="pg-sep" aria-hidden="true">·</span>
+            <span data-en="10 min read" data-vi="10 phút đọc">10 min read</span>
           </div>
-          
-          <!-- Language Switcher Buttons -->
-          <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900 border border-slate-200/50 dark:border-white/5 p-1 rounded-xl shadow-sm">
-            <button onclick="switchLang('vi')" id="btn-lang-vi" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all">
-              VI (Tiếng Việt)
-            </button>
-            <button onclick="switchLang('en')" id="btn-lang-en" class="px-3 py-1 rounded-lg text-xs font-bold bg-primary text-white transition-all shadow-sm">
-              EN (English)
-            </button>
+          <h1 id="article-title">Comprehensive Software Testing Suite: Quality Assurance & CI/CD for a MERN eCommerce Platform</h1>
+          <div class="pg-author">
+            <span class="pg-author-avatar" aria-hidden="true">PK</span>
+            <div>
+              <p class="pg-author-name">Phu Kiet (Kietnehi)</p>
+              <p class="pg-author-role" data-en="AI Engineer &amp; Student at SGU" data-vi="Kỹ sư AI &amp; Sinh viên ĐH Sài Gòn">AI Engineer &amp; Student at SGU</p>
+            </div>
+            <div class="pg-author-links">
+              <a href="https://github.com/Kietnehi" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a>
+              <a href="https://www.linkedin.com/in/kiet-truong-63b302306/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            </div>
           </div>
-        </div>
+        </header>
 
-        <!-- Article Header -->
-        <h1 id="article-title" class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white leading-tight mb-8">
-          Comprehensive Software Testing Suite: Quality Assurance & CI/CD for a MERN eCommerce Platform
-        </h1>
-
-        <!-- Main Cover Image -->
-        <div class="relative my-10 rounded-2xl overflow-hidden shadow-2xl border border-slate-200/50 dark:border-white/10 bg-slate-950/40 dark:bg-slate-950/70 p-4 flex items-center justify-center min-h-[280px] sm:min-h-[360px]">
-          <!-- Radial glow behind the cover logo -->
-          <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(236,72,153,0.15),transparent_75%)]"></div>
-          <!-- Blur aura behind logo -->
-          <div class="absolute w-48 h-48 bg-primary/20 rounded-full blur-3xl"></div>
-          
-          <!-- Cover Image -->
-          <img src="images_blogs/software_testing/thumbnail.jpg" alt="Software Testing Cover" class="relative z-10 max-h-[240px] sm:max-h-[300px] w-auto h-auto object-contain rounded-xl shadow-lg transform hover:scale-[1.02] transition-transform duration-500" />
-        </div>
-
-        <!-- Author Profile Banner -->
-        <div class="flex items-center gap-4 p-4 rounded-xl border border-slate-200/60 dark:border-white/5 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md mb-10">
-          <div class="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg shadow-md shadow-indigo-500/10">
-            PK
-          </div>
-          <div>
-            <h4 class="font-bold text-slate-900 dark:text-white text-sm">Phu Kiet (Kietnehi)</h4>
-            <p class="text-xs text-slate-500 dark:text-slate-400">AI Engineer & Student at SGU</p>
-          </div>
-          <div class="ml-auto flex items-center gap-2">
-            <a href="https://github.com/Kietnehi" target="_blank" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 flex items-center justify-center transition text-slate-500 dark:text-slate-300">
-              <i class="fab fa-github"></i>
-            </a>
-            <a href="https://linkedin.com/in/kiet-truong-63b302306" target="_blank" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 flex items-center justify-center transition text-slate-500 dark:text-slate-300">
-              <i class="fab fa-linkedin"></i>
-            </a>
-          </div>
+        <div class="pg-cover">
+          <img src="images_blogs/software_testing/thumbnail.jpg" alt="Software Testing cover" />
         </div>
 
         <!-- Article Body -->
-        <article class="prose prose-slate dark:prose-invert max-w-none text-slate-600 dark:text-slate-300 leading-relaxed space-y-6">
+        <article id="pg-article">
           
           <!-- VIETNAMESE VERSION -->
           <div id="content-vi" class="space-y-6 hidden">
-            <p class="text-lg leading-relaxed font-medium text-slate-700 dark:text-slate-200 mb-6">
+            <p class="pg-lede">
               Đảm bảo chất lượng phần mềm (Quality Assurance) và tích hợp liên tục (CI/CD) là xương sống của mọi dự án sản xuất chuyên nghiệp. Trong khuôn khổ <strong>môn học Software Testing tại Đại học Sài Gòn (SGU)</strong>, tôi đã thực hiện thiết kế, phát triển và tối ưu hóa hệ thống kiểm thử toàn diện cho đồ án <strong>SGU25_DOAN_KTPM</strong> - một website thương mại điện tử kinh doanh thời trang full-stack. Sử dụng Jest, Supertest, Docker, GitHub Actions, Prometheus và Grafana, hệ thống đã kiểm soát tối đa các lỗi nghiệp vụ, tự động hóa đóng gói Docker và giám sát tài nguyên máy chủ thời gian thực.
             </p>
 
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-4 border-b border-slate-200 dark:border-white/5 pb-2">1. Video Demo Toàn Diện Hệ Thống</h2>
+            <h2>1. Video Demo Toàn Diện Hệ Thống</h2>
             <p>
               Hãy cùng xem video demo tổng thể quy trình chạy và xác thực kiểm thử, từ việc chạy tests ở môi trường phát triển cục bộ (Local Unit/Integration Tests) đến việc tự động hóa chạy tests trên GitHub Actions khi code được tích hợp:
             </p>
-            <div class="my-6 border border-slate-200/80 dark:border-white/5 rounded-xl overflow-hidden shadow-lg bg-slate-900/5 dark:bg-slate-950/20 backdrop-blur-md p-2">
-              <div class="flex items-center justify-center bg-slate-950/40 rounded-lg overflow-hidden">
+            <div class="pg-figure my-6 border border-stone-200/80 dark:border-white/5 rounded-xl overflow-hidden bg-stone-900/5 dark:bg-stone-950/20 p-2">
+              <div class="flex items-center justify-center bg-stone-950/40 rounded-lg overflow-hidden">
                 <img src="images_blogs/software_testing/DEMOFULLHETHONG.gif" alt="Demo chạy tests và CI/CD toàn hệ thống" class="max-w-full h-auto rounded cursor-zoom-in" onclick="openLightboxFromSrc(this.src, this.alt)" />
               </div>
-              <p class="text-center text-xs text-slate-400 mt-2 italic">GIF 1: Minh họa quá trình chạy test suites tự động trên Terminal và tích hợp GitHub Actions</p>
+              <p class="text-center text-xs text-stone-400 mt-2 italic">GIF 1: Minh họa quá trình chạy test suites tự động trên Terminal và tích hợp GitHub Actions</p>
             </div>
 
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-4 border-b border-slate-200/50 dark:border-white/5 pb-2">2. Phân Tích Thiết Kế & Kiến Trúc Hệ Thống</h2>
+            <h2>2. Phân Tích Thiết Kế & Kiến Trúc Hệ Thống</h2>
             <p>
               Hệ thống được thiết kế theo kiến trúc phân tầng rõ rệt, kết nối giữa 3 thành phần chính: <strong>Client App</strong> (Giao diện khách hàng - React), <strong>Admin App</strong> (Trang quản trị - React/Bootstrap), và <strong>Server App</strong> (Backend REST API - Node.js/Express) giao tiếp cơ sở dữ liệu MongoDB Atlas.
             </p>
@@ -233,33 +170,33 @@
 
             <!-- Diagrams Grid -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-8">
-              <div class="border border-slate-200/80 dark:border-white/5 rounded-xl p-2 bg-slate-900/5 dark:bg-slate-950/20 shadow-md">
-                <img src="images_blogs/software_testing/UseCase_HeThong.drawio.png" alt="Use Case Hệ Thống Clothes Shop" class="w-full h-56 object-contain bg-slate-950/5 dark:bg-slate-950/40 rounded-lg lightbox-diagram" onclick="openLightboxForDiagram(this)" />
-                <p class="text-center text-xs text-slate-400 mt-2 font-semibold">Sơ đồ Use Case Hệ thống</p>
+              <div class="pg-figure border border-stone-200/80 dark:border-white/5 rounded-xl p-2 bg-stone-900/5 dark:bg-stone-950/20">
+                <img loading="lazy" decoding="async" src="images_blogs/software_testing/UseCase_HeThong.drawio.webp" alt="Use Case Hệ Thống Clothes Shop" class="w-full h-56 object-contain bg-stone-950/5 dark:bg-stone-950/40 rounded-lg lightbox-diagram" onclick="openLightboxForDiagram(this)" />
+                <p class="text-center text-xs text-stone-400 mt-2 font-semibold">Sơ đồ Use Case Hệ thống</p>
               </div>
 
-              <div class="border border-slate-200/80 dark:border-white/5 rounded-xl p-2 bg-slate-900/5 dark:bg-slate-950/20 shadow-md">
-                <img src="images_blogs/software_testing/Lab3-Context  Diagram.drawio.png" alt="Sơ đồ ngữ cảnh Context Diagram" class="w-full h-56 object-contain bg-slate-950/5 dark:bg-slate-950/40 rounded-lg lightbox-diagram" onclick="openLightboxForDiagram(this)" />
-                <p class="text-center text-xs text-slate-400 mt-2 font-semibold">Sơ đồ ngữ cảnh (Context Diagram)</p>
+              <div class="pg-figure border border-stone-200/80 dark:border-white/5 rounded-xl p-2 bg-stone-900/5 dark:bg-stone-950/20">
+                <img loading="lazy" decoding="async" src="images_blogs/software_testing/Lab3-Context  Diagram.drawio.webp" alt="Sơ đồ ngữ cảnh Context Diagram" class="w-full h-56 object-contain bg-stone-950/5 dark:bg-stone-950/40 rounded-lg lightbox-diagram" onclick="openLightboxForDiagram(this)" />
+                <p class="text-center text-xs text-stone-400 mt-2 font-semibold">Sơ đồ ngữ cảnh (Context Diagram)</p>
               </div>
 
-              <div class="border border-slate-200/80 dark:border-white/5 rounded-xl p-2 bg-slate-900/5 dark:bg-slate-950/20 shadow-md">
-                <img src="images_blogs/software_testing/Lab3-Conceptual Model.drawio.png" alt="Sơ đồ khái niệm Conceptual Model" class="w-full h-56 object-contain bg-slate-950/5 dark:bg-slate-950/40 rounded-lg lightbox-diagram" onclick="openLightboxForDiagram(this)" />
-                <p class="text-center text-xs text-slate-400 mt-2 font-semibold">Sơ đồ khái niệm (Conceptual Model)</p>
+              <div class="pg-figure border border-stone-200/80 dark:border-white/5 rounded-xl p-2 bg-stone-900/5 dark:bg-stone-950/20">
+                <img loading="lazy" decoding="async" src="images_blogs/software_testing/Lab3-Conceptual Model.drawio.webp" alt="Sơ đồ khái niệm Conceptual Model" class="w-full h-56 object-contain bg-stone-950/5 dark:bg-stone-950/40 rounded-lg lightbox-diagram" onclick="openLightboxForDiagram(this)" />
+                <p class="text-center text-xs text-stone-400 mt-2 font-semibold">Sơ đồ khái niệm (Conceptual Model)</p>
               </div>
 
-              <div class="border border-slate-200/80 dark:border-white/5 rounded-xl p-2 bg-slate-900/5 dark:bg-slate-950/20 shadow-md">
-                <img src="images_blogs/software_testing/C4Model.drawio.png" alt="Mô hình C4 Model kiến trúc" class="w-full h-56 object-contain bg-slate-950/5 dark:bg-slate-950/40 rounded-lg lightbox-diagram" onclick="openLightboxForDiagram(this)" />
-                <p class="text-center text-xs text-slate-400 mt-2 font-semibold">Mô hình kiến trúc C4 Model</p>
+              <div class="pg-figure border border-stone-200/80 dark:border-white/5 rounded-xl p-2 bg-stone-900/5 dark:bg-stone-950/20">
+                <img loading="lazy" decoding="async" src="images_blogs/software_testing/C4Model.drawio.webp" alt="Mô hình C4 Model kiến trúc" class="w-full h-56 object-contain bg-stone-950/5 dark:bg-stone-950/40 rounded-lg lightbox-diagram" onclick="openLightboxForDiagram(this)" />
+                <p class="text-center text-xs text-stone-400 mt-2 font-semibold">Mô hình kiến trúc C4 Model</p>
               </div>
             </div>
 
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-4 border-b border-slate-200/50 dark:border-white/5 pb-2">3. Chiến Lược Kiểm Thử (Testing Strategy)</h2>
+            <h2>3. Chiến Lược Kiểm Thử (Testing Strategy)</h2>
             <p>
               Chiến dịch kiểm thử của dự án được phân tách thành 3 cấp độ độc lập, giúp cô lập lỗi tốt nhất:
             </p>
 
-            <h3 class="text-lg font-bold text-slate-800 dark:text-slate-300 mt-4 mb-2">3.1 Kiểm thử Đơn vị (Unit Testing)</h3>
+            <h3>3.1 Kiểm thử Đơn vị (Unit Testing)</h3>
             <p>
               Mục tiêu là xác thực tính đúng đắn của logic nghiệp vụ độc lập, cấu trúc dữ liệu và các thao tác DB của Model mà không kết nối với DB thật. Chúng tôi sử dụng <strong>MongoDB Memory Server</strong> để dựng cơ sở dữ liệu ảo trong RAM (In-Memory Database), giúp tăng tốc độ thực thi test đáng kể.
             </p>
@@ -292,13 +229,13 @@ afterEach(async () => {
   }
 });</code></pre>
 
-            <h3 class="text-lg font-bold text-slate-800 dark:text-slate-300 mt-4 mb-2">3.2 Kiểm thử Tích hợp (Integration Testing)</h3>
+            <h3>3.2 Kiểm thử Tích hợp (Integration Testing)</h3>
             <p>
               Xác thực luồng trao đổi thông tin giữa các API endpoints backend và cơ sở dữ liệu bằng công cụ <code>Supertest</code>. Toàn bộ các API chính của <strong>User</strong> và <strong>Product</strong> đã được kiểm thử với độ tin cậy tuyệt đối:
             </p>
             <ul class="list-disc pl-6 space-y-1.5">
-              <li><strong>User Integration</strong> (13/13 test cases passed 🎉): Test đăng ký mật khẩu mã hóa bcrypt, đăng nhập cấp JWT token, đổi mật khẩu và cập nhật thông tin cá nhân.</li>
-              <li><strong>Product Integration</strong> (17/17 test cases passed 🎉): Test tìm kiếm, phân trang sản phẩm, lọc theo danh mục, tính năng infinite scroll, và cơ chế tính toán giá khuyến mãi.</li>
+              <li><strong>User Integration</strong> (13/13 test cases passed): Test đăng ký mật khẩu mã hóa bcrypt, đăng nhập cấp JWT token, đổi mật khẩu và cập nhật thông tin cá nhân.</li>
+              <li><strong>Product Integration</strong> (17/17 test cases passed): Test tìm kiếm, phân trang sản phẩm, lọc theo danh mục, tính năng infinite scroll, và cơ chế tính toán giá khuyến mãi.</li>
             </ul>
             <p>
               Ví dụ kiểm thử tích hợp API lấy toàn bộ sản phẩm bằng Supertest:
@@ -325,14 +262,14 @@ describe('GET /api/product', () => {
   });
 });</code></pre>
 
-            <h3 class="text-lg font-bold text-slate-800 dark:text-slate-300 mt-4 mb-2">3.3 Kiểm thử Giao diện & Trạng thái (React Testing Library)</h3>
+            <h3>3.3 Kiểm thử Giao diện & Trạng thái (React Testing Library)</h3>
             <p>
               Ở phía frontend, các component giao diện React được test bằng <strong>React Testing Library</strong> kết hợp mock Redux store (client_app) và mock Authentication context (admin_app). Điều này giúp giả lập tương tác người dùng (nhập thông tin đăng nhập, thêm hàng vào giỏ, lọc menu) một cách chuẩn xác mà không cần mở trình duyệt thật.
             </p>
 
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-4 border-b border-slate-200/50 dark:border-white/5 pb-2">4. Tích Hợp CI/CD & Đóng Gói Docker</h2>
+            <h2>4. Tích Hợp CI/CD & Đóng Gói Docker</h2>
             <p>
-              Để quy trình phát triển diễn ra tự động và liên tục, tôi đã thiết lập luồng pipeline **CI/CD** sử dụng **GitHub Actions**:
+              Để quy trình phát triển diễn ra tự động và liên tục, tôi đã thiết lập luồng pipeline <strong>CI/CD</strong> sử dụng <strong>GitHub Actions</strong>:
             </p>
             <ul class="list-disc pl-6 space-y-1.5">
               <li><strong>Trigger tự động</strong>: Bất cứ khi nào lập trình viên đẩy code (push) hoặc tạo Pull Request trên các nhánh <code>main</code>, <code>develop</code>, hoặc <code>kiet</code>, pipeline sẽ tự động kích hoạt.</li>
@@ -343,18 +280,18 @@ describe('GET /api/product', () => {
 
             <!-- CI/CD & Docker Diagrams -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-8">
-              <div class="border border-slate-200/80 dark:border-white/5 rounded-xl p-2 bg-slate-900/5 dark:bg-slate-950/20 shadow-md">
-                <img src="images_blogs/software_testing/CICD.png" alt="Luồng CI/CD GitHub Actions" class="w-full h-auto rounded-lg object-contain lightbox-diagram" onclick="openLightboxForDiagram(this)" />
-                <p class="text-center text-xs text-slate-400 mt-2 font-semibold">Quy trình tự động hóa CI/CD Pipeline</p>
+              <div class="pg-figure border border-stone-200/80 dark:border-white/5 rounded-xl p-2 bg-stone-900/5 dark:bg-stone-950/20">
+                <img loading="lazy" decoding="async" src="images_blogs/software_testing/CICD.png" alt="Luồng CI/CD GitHub Actions" class="w-full h-auto rounded-lg object-contain lightbox-diagram" onclick="openLightboxForDiagram(this)" />
+                <p class="text-center text-xs text-stone-400 mt-2 font-semibold">Quy trình tự động hóa CI/CD Pipeline</p>
               </div>
 
-              <div class="border border-slate-200/80 dark:border-white/5 rounded-xl p-2 bg-slate-900/5 dark:bg-slate-950/20 shadow-md">
-                <img src="images_blogs/software_testing/ContainerDocker.png" alt="Kiến trúc Container Docker" class="w-full h-auto rounded-lg object-contain lightbox-diagram" onclick="openLightboxForDiagram(this)" />
-                <p class="text-center text-xs text-slate-400 mt-2 font-semibold">Mô hình Container hóa các Services bằng Docker</p>
+              <div class="pg-figure border border-stone-200/80 dark:border-white/5 rounded-xl p-2 bg-stone-900/5 dark:bg-stone-950/20">
+                <img loading="lazy" decoding="async" src="images_blogs/software_testing/ContainerDocker.png" alt="Kiến trúc Container Docker" class="w-full h-auto rounded-lg object-contain lightbox-diagram" onclick="openLightboxForDiagram(this)" />
+                <p class="text-center text-xs text-stone-400 mt-2 font-semibold">Mô hình Container hóa các Services bằng Docker</p>
               </div>
             </div>
 
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-4 border-b border-slate-200/50 dark:border-white/5 pb-2">5. Giám Sát Real-Time Bằng Prometheus & Grafana</h2>
+            <h2>5. Giám Sát Real-Time Bằng Prometheus & Grafana</h2>
             <p>
               Khi ứng dụng chạy trên production, việc giám sát tài nguyên và thời gian phản hồi API là cực kỳ quan trọng để phát hiện sớm sự cố (bottleneck, memory leak). Tôi đã cấu hình bộ đôi công cụ:
             </p>
@@ -377,7 +314,7 @@ process_resident_memory_bytes / 1024 / 1024
 # 4. Đo số lượng kết nối WebSockets (Socket.io) hoạt động thời gian thực
 active_connections</code></pre>
 
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-4 border-b border-slate-200/50 dark:border-white/5 pb-2">6. Trưng Bày Giao Diện Thực Tế Của Hệ Thống (Showcase)</h2>
+            <h2>6. Trưng Bày Giao Diện Thực Tế Của Hệ Thống (Showcase)</h2>
             <p>
               Dưới đây là hình ảnh chụp thực tế giao diện khách hàng, giỏ hàng, trang thanh toán và trang quản trị (Admin Dashboard) của dự án <code>sgu25_doan_ktpm</code>. Hãy nhấp vào hình ảnh để mở zoom lớn và duyệt qua lại xem chi tiết:
             </p>
@@ -393,7 +330,7 @@ active_connections</code></pre>
               ]'></div>
             </div>
 
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-4 border-b border-slate-200/50 dark:border-white/5 pb-2">7. Kết Luận & Bài Học Kinh Nghiệm</h2>
+            <h2>7. Kết Luận & Bài Học Kinh Nghiệm</h2>
             <p>
               Việc thiết lập hệ thống kiểm thử tự động toàn diện và quy trình tích hợp liên tục (CI/CD) mang lại những lợi ích vượt trội:
             </p>
@@ -403,59 +340,59 @@ active_connections</code></pre>
               <li><strong>Giám sát tin cậy</strong>: Prometheus & Grafana cung cấp bức tranh rõ ràng về tình trạng "sức khỏe" hệ thống, giúp định hình thời điểm cần mở rộng phần cứng (scale up/out).</li>
             </ul>
             <p>
-              Hướng phát triển tiếp theo là tối ưu hóa mã nguồn backend để đẩy chỉ số **Code Coverage** từ mức tối thiểu 30% lên mức an toàn 80% đối với các file Router và Controller nghiệp vụ phức tạp.
+              Hướng phát triển tiếp theo là tối ưu hóa mã nguồn backend để đẩy chỉ số <strong>Code Coverage</strong> từ mức tối thiểu 30% lên mức an toàn 80% đối với các file Router và Controller nghiệp vụ phức tạp.
             </p>
 
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-4 border-b border-slate-200/50 dark:border-white/5 pb-2">8. Tài Liệu Tham Khảo</h2>
+            <h2>8. Tài Liệu Tham Khảo</h2>
             <p class="mb-6">
               Các thư viện, công cụ và tài liệu chính thức được sử dụng để xây dựng và kiểm thử hệ thống Clothes Shop:
             </p>
             <div class="grid gap-3 sm:grid-cols-2">
-              <a href="https://jestjs.io/" target="_blank" rel="noopener noreferrer" class="block p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm hover:border-primary hover:shadow-md hover:scale-[1.01] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-all duration-300">
-                <span class="text-sm font-semibold text-slate-900 dark:text-white block">Jest Docs</span>
-                <span class="text-xs text-slate-500 dark:text-slate-400">Tài liệu viết Unit Tests, mock hàm, mock module và cấu hình Jest.</span>
+              <a href="https://jestjs.io/" target="_blank" rel="noopener noreferrer" class="pg-ref block p-4 rounded-xl border border-stone-200 dark:border-stone-800/80 bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800/80 transition-all duration-300">
+                <span class="text-sm font-semibold text-stone-900 dark:text-white block">Jest Docs</span>
+                <span class="text-xs text-stone-500 dark:text-stone-400">Tài liệu viết Unit Tests, mock hàm, mock module và cấu hình Jest.</span>
               </a>
-              <a href="https://github.com/ladjs/supertest" target="_blank" rel="noopener noreferrer" class="block p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm hover:border-primary hover:shadow-md hover:scale-[1.01] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-all duration-300">
-                <span class="text-sm font-semibold text-slate-900 dark:text-white block">Supertest Docs</span>
-                <span class="text-xs text-slate-500 dark:text-slate-400">Tài liệu kiểm thử tích hợp HTTP API endpoint, gửi request và assert response.</span>
+              <a href="https://github.com/ladjs/supertest" target="_blank" rel="noopener noreferrer" class="pg-ref block p-4 rounded-xl border border-stone-200 dark:border-stone-800/80 bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800/80 transition-all duration-300">
+                <span class="text-sm font-semibold text-stone-900 dark:text-white block">Supertest Docs</span>
+                <span class="text-xs text-stone-500 dark:text-stone-400">Tài liệu kiểm thử tích hợp HTTP API endpoint, gửi request và assert response.</span>
               </a>
-              <a href="https://github.com/nodkz/mongodb-memory-server" target="_blank" rel="noopener noreferrer" class="block p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm hover:border-primary hover:shadow-md hover:scale-[1.01] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-all duration-300">
-                <span class="text-sm font-semibold text-slate-900 dark:text-white block">Mongo Memory Server</span>
-                <span class="text-xs text-slate-500 dark:text-slate-400">Tài liệu khởi dựng MongoDB ảo chạy trong RAM phục vụ unit test biệt lập.</span>
+              <a href="https://github.com/nodkz/mongodb-memory-server" target="_blank" rel="noopener noreferrer" class="pg-ref block p-4 rounded-xl border border-stone-200 dark:border-stone-800/80 bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800/80 transition-all duration-300">
+                <span class="text-sm font-semibold text-stone-900 dark:text-white block">Mongo Memory Server</span>
+                <span class="text-xs text-stone-500 dark:text-stone-400">Tài liệu khởi dựng MongoDB ảo chạy trong RAM phục vụ unit test biệt lập.</span>
               </a>
-              <a href="https://docs.github.com/en/actions" target="_blank" rel="noopener noreferrer" class="block p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm hover:border-primary hover:shadow-md hover:scale-[1.01] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-all duration-300">
-                <span class="text-sm font-semibold text-slate-900 dark:text-white block">GitHub Actions Docs</span>
-                <span class="text-xs text-slate-500 dark:text-slate-400">Tài liệu xây dựng pipeline tự động hóa CI/CD, build image Docker và push GHCR.</span>
+              <a href="https://docs.github.com/en/actions" target="_blank" rel="noopener noreferrer" class="pg-ref block p-4 rounded-xl border border-stone-200 dark:border-stone-800/80 bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800/80 transition-all duration-300">
+                <span class="text-sm font-semibold text-stone-900 dark:text-white block">GitHub Actions Docs</span>
+                <span class="text-xs text-stone-500 dark:text-stone-400">Tài liệu xây dựng pipeline tự động hóa CI/CD, build image Docker và push GHCR.</span>
               </a>
-              <a href="https://docs.docker.com/" target="_blank" rel="noopener noreferrer" class="block p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm hover:border-primary hover:shadow-md hover:scale-[1.01] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-all duration-300">
-                <span class="text-sm font-semibold text-slate-900 dark:text-white block">Docker Docs</span>
-                <span class="text-xs text-slate-500 dark:text-slate-400">Tài liệu đóng gói container các service backend, client và admin.</span>
+              <a href="https://docs.docker.com/" target="_blank" rel="noopener noreferrer" class="pg-ref block p-4 rounded-xl border border-stone-200 dark:border-stone-800/80 bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800/80 transition-all duration-300">
+                <span class="text-sm font-semibold text-stone-900 dark:text-white block">Docker Docs</span>
+                <span class="text-xs text-stone-500 dark:text-stone-400">Tài liệu đóng gói container các service backend, client và admin.</span>
               </a>
-              <a href="https://prometheus.io/docs/" target="_blank" rel="noopener noreferrer" class="block p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm hover:border-primary hover:shadow-md hover:scale-[1.01] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-all duration-300">
-                <span class="text-sm font-semibold text-slate-900 dark:text-white block">Prometheus & Grafana</span>
-                <span class="text-xs text-slate-500 dark:text-slate-400">Tài liệu cấu hình scrape metrics, câu lệnh PromQL và trực quan hóa dashboard.</span>
+              <a href="https://prometheus.io/docs/" target="_blank" rel="noopener noreferrer" class="pg-ref block p-4 rounded-xl border border-stone-200 dark:border-stone-800/80 bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800/80 transition-all duration-300">
+                <span class="text-sm font-semibold text-stone-900 dark:text-white block">Prometheus & Grafana</span>
+                <span class="text-xs text-stone-500 dark:text-stone-400">Tài liệu cấu hình scrape metrics, câu lệnh PromQL và trực quan hóa dashboard.</span>
               </a>
             </div>
           </div>
 
           <!-- ENGLISH VERSION -->
           <div id="content-en" class="space-y-6">
-            <p class="text-lg leading-relaxed font-medium text-slate-700 dark:text-slate-200 mb-6">
+            <p class="pg-lede">
               Quality Assurance (QA) and Continuous Integration/Continuous Deployment (CI/CD) represent the backbone of professional software production. Within the scope of the <strong>Software Testing course at Saigon University (SGU)</strong>, I designed, developed, and optimized a comprehensive testing pipeline for the <strong>SGU25_DOAN_KTPM</strong> project—a full-stack fashion eCommerce website. Using Jest, Supertest, Docker, GitHub Actions, Prometheus, and Grafana, the system minimizes business logic errors, automates containerized builds, and tracks server resources in real time.
             </p>
 
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-4 border-b border-slate-200 dark:border-white/5 pb-2">1. System & Testing Workflow Demo</h2>
+            <h2>1. System & Testing Workflow Demo</h2>
             <p>
               Watch the complete testing workflow demonstration, from running local unit and integration tests to automatically executing the test suite via GitHub Actions upon code integration:
             </p>
-            <div class="my-6 border border-slate-200/80 dark:border-white/5 rounded-xl overflow-hidden shadow-lg bg-slate-900/5 dark:bg-slate-950/20 backdrop-blur-md p-2">
-              <div class="flex items-center justify-center bg-slate-950/40 rounded-lg overflow-hidden">
-                <img src="images_blogs/software_testing/DEMOFULLHETHONG.gif" alt="Full System Testing & CI/CD Demo" class="max-w-full h-auto rounded cursor-zoom-in lightbox-diagram" onclick="openLightboxForDiagram(this)" />
+            <div class="pg-figure my-6 border border-stone-200/80 dark:border-white/5 rounded-xl overflow-hidden bg-stone-900/5 dark:bg-stone-950/20 p-2">
+              <div class="flex items-center justify-center bg-stone-950/40 rounded-lg overflow-hidden">
+                <img loading="lazy" decoding="async" src="images_blogs/software_testing/DEMOFULLHETHONG.gif" alt="Full System Testing & CI/CD Demo" class="max-w-full h-auto rounded cursor-zoom-in lightbox-diagram" onclick="openLightboxForDiagram(this)" />
               </div>
-              <p class="text-center text-xs text-slate-400 mt-2 italic">GIF 1: Automated test suites running in terminal and integrated into GitHub Actions</p>
+              <p class="text-center text-xs text-stone-400 mt-2 italic">GIF 1: Automated test suites running in terminal and integrated into GitHub Actions</p>
             </div>
 
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-4 border-b border-slate-200/50 dark:border-white/5 pb-2">2. Architecture & System Design Analysis</h2>
+            <h2>2. Architecture & System Design Analysis</h2>
             <p>
               The system utilizes a multi-tier architecture connecting three main components: the <strong>Client App</strong> (Customer Interface - React), the <strong>Admin App</strong> (Management Panel - React/Bootstrap), and the <strong>Server App</strong> (Backend REST API - Node.js/Express) communicating with a MongoDB Atlas cloud database.
             </p>
@@ -465,33 +402,33 @@ active_connections</code></pre>
 
             <!-- Diagrams Grid -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-8">
-              <div class="border border-slate-200/80 dark:border-white/5 rounded-xl p-2 bg-slate-900/5 dark:bg-slate-950/20 shadow-md">
-                <img src="images_blogs/software_testing/UseCase_HeThong.drawio.png" alt="Clothes Shop System Use Cases" class="w-full h-56 object-contain bg-slate-950/5 dark:bg-slate-950/40 rounded-lg lightbox-diagram" onclick="openLightboxForDiagram(this)" />
-                <p class="text-center text-xs text-slate-400 mt-2 font-semibold">Use Case Diagram</p>
+              <div class="pg-figure border border-stone-200/80 dark:border-white/5 rounded-xl p-2 bg-stone-900/5 dark:bg-stone-950/20">
+                <img loading="lazy" decoding="async" src="images_blogs/software_testing/UseCase_HeThong.drawio.webp" alt="Clothes Shop System Use Cases" class="w-full h-56 object-contain bg-stone-950/5 dark:bg-stone-950/40 rounded-lg lightbox-diagram" onclick="openLightboxForDiagram(this)" />
+                <p class="text-center text-xs text-stone-400 mt-2 font-semibold">Use Case Diagram</p>
               </div>
 
-              <div class="border border-slate-200/80 dark:border-white/5 rounded-xl p-2 bg-slate-900/5 dark:bg-slate-950/20 shadow-md">
-                <img src="images_blogs/software_testing/Lab3-Context  Diagram.drawio.png" alt="System Context Diagram" class="w-full h-56 object-contain bg-slate-950/5 dark:bg-slate-950/40 rounded-lg lightbox-diagram" onclick="openLightboxForDiagram(this)" />
-                <p class="text-center text-xs text-slate-400 mt-2 font-semibold">Context Diagram</p>
+              <div class="pg-figure border border-stone-200/80 dark:border-white/5 rounded-xl p-2 bg-stone-900/5 dark:bg-stone-950/20">
+                <img loading="lazy" decoding="async" src="images_blogs/software_testing/Lab3-Context  Diagram.drawio.webp" alt="System Context Diagram" class="w-full h-56 object-contain bg-stone-950/5 dark:bg-stone-950/40 rounded-lg lightbox-diagram" onclick="openLightboxForDiagram(this)" />
+                <p class="text-center text-xs text-stone-400 mt-2 font-semibold">Context Diagram</p>
               </div>
 
-              <div class="border border-slate-200/80 dark:border-white/5 rounded-xl p-2 bg-slate-900/5 dark:bg-slate-950/20 shadow-md">
-                <img src="images_blogs/software_testing/Lab3-Conceptual Model.drawio.png" alt="System Conceptual Model" class="w-full h-56 object-contain bg-slate-950/5 dark:bg-slate-950/40 rounded-lg lightbox-diagram" onclick="openLightboxForDiagram(this)" />
-                <p class="text-center text-xs text-slate-400 mt-2 font-semibold">Conceptual Model</p>
+              <div class="pg-figure border border-stone-200/80 dark:border-white/5 rounded-xl p-2 bg-stone-900/5 dark:bg-stone-950/20">
+                <img loading="lazy" decoding="async" src="images_blogs/software_testing/Lab3-Conceptual Model.drawio.webp" alt="System Conceptual Model" class="w-full h-56 object-contain bg-stone-950/5 dark:bg-stone-950/40 rounded-lg lightbox-diagram" onclick="openLightboxForDiagram(this)" />
+                <p class="text-center text-xs text-stone-400 mt-2 font-semibold">Conceptual Model</p>
               </div>
 
-              <div class="border border-slate-200/80 dark:border-white/5 rounded-xl p-2 bg-slate-900/5 dark:bg-slate-950/20 shadow-md">
-                <img src="images_blogs/software_testing/C4Model.drawio.png" alt="System C4 Model Architecture" class="w-full h-56 object-contain bg-slate-950/5 dark:bg-slate-950/40 rounded-lg lightbox-diagram" onclick="openLightboxForDiagram(this)" />
-                <p class="text-center text-xs text-slate-400 mt-2 font-semibold">C4 Model Architecture</p>
+              <div class="pg-figure border border-stone-200/80 dark:border-white/5 rounded-xl p-2 bg-stone-900/5 dark:bg-stone-950/20">
+                <img loading="lazy" decoding="async" src="images_blogs/software_testing/C4Model.drawio.webp" alt="System C4 Model Architecture" class="w-full h-56 object-contain bg-stone-950/5 dark:bg-stone-950/40 rounded-lg lightbox-diagram" onclick="openLightboxForDiagram(this)" />
+                <p class="text-center text-xs text-stone-400 mt-2 font-semibold">C4 Model Architecture</p>
               </div>
             </div>
 
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-4 border-b border-slate-200/50 dark:border-white/5 pb-2">3. Testing Strategy & Implementation</h2>
+            <h2>3. Testing Strategy & Implementation</h2>
             <p>
               The testing campaign of the project is split into three decoupled tiers to maximize bug isolation:
             </p>
 
-            <h3 class="text-lg font-bold text-slate-800 dark:text-slate-300 mt-4 mb-2">3.1 Unit Testing</h3>
+            <h3>3.1 Unit Testing</h3>
             <p>
               Designed to validate isolated business logic, data structures, and database models without making real network calls. We configure a <strong>MongoDB Memory Server</strong> to spawn a virtual database in RAM, drastically improving test speed.
             </p>
@@ -524,13 +461,13 @@ afterEach(async () => {
   }
 });</code></pre>
 
-            <h3 class="text-lg font-bold text-slate-800 dark:text-slate-300 mt-4 mb-2">3.2 Integration Testing</h3>
+            <h3>3.2 Integration Testing</h3>
             <p>
               Supertest is utilized to verify API endpoint contracts and database queries. The core backend REST interfaces for <strong>User</strong> and <strong>Product</strong> are fully covered:
             </p>
             <ul class="list-disc pl-6 space-y-1.5">
-              <li><strong>User Integration</strong> (13/13 test cases passed 🎉): Validates bcrypt password hashing, JWT credentials generation, password updates, and profile edits.</li>
-              <li><strong>Product Integration</strong> (17/17 test cases passed 🎉): Tests product creation validation, pagination queries, category filters, infinite scrolling, and discount calculations.</li>
+              <li><strong>User Integration</strong> (13/13 test cases passed): Validates bcrypt password hashing, JWT credentials generation, password updates, and profile edits.</li>
+              <li><strong>Product Integration</strong> (17/17 test cases passed): Tests product creation validation, pagination queries, category filters, infinite scrolling, and discount calculations.</li>
             </ul>
             <p>
               Supertest integration test snippet validating product retrieval endpoints:
@@ -557,14 +494,14 @@ describe('GET /api/product', () => {
   });
 });</code></pre>
 
-            <h3 class="text-lg font-bold text-slate-800 dark:text-slate-300 mt-4 mb-2">3.3 Frontend Component & Context Testing</h3>
+            <h3>3.3 Frontend Component & Context Testing</h3>
             <p>
               On the client-side, frontend modules are tested using <strong>React Testing Library</strong> by mocking global Redux states (client_app) and authentication providers (admin_app). This mimics client interactions (inputs, cart actions, page routes) without running a full browser.
             </p>
 
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-4 border-b border-slate-200/50 dark:border-white/5 pb-2">4. GitHub Actions CI/CD Pipeline & Dockerization</h2>
+            <h2>4. GitHub Actions CI/CD Pipeline & Dockerization</h2>
             <p>
-              To enforce strict quality checks and deploy automatically, I implemented a robust **CI/CD** workflow powered by **GitHub Actions**:
+              To enforce strict quality checks and deploy automatically, I implemented a robust <strong>CI/CD</strong> workflow powered by <strong>GitHub Actions</strong>:
             </p>
             <ul class="list-disc pl-6 space-y-1.5">
               <li><strong>Automatic Triggers</strong>: Activates on every code push or Pull Request against the <code>main</code>, <code>develop</code>, or <code>kiet</code> branches.</li>
@@ -575,18 +512,18 @@ describe('GET /api/product', () => {
 
             <!-- CI/CD & Docker Diagrams -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-8">
-              <div class="border border-slate-200/80 dark:border-white/5 rounded-xl p-2 bg-slate-900/5 dark:bg-slate-950/20 shadow-md">
-                <img src="images_blogs/software_testing/CICD.png" alt="GitHub Actions CI/CD Pipeline" class="w-full h-auto rounded-lg object-contain lightbox-diagram" onclick="openLightboxFromSrc(this.src, this.alt)" />
-                <p class="text-center text-xs text-slate-400 mt-2 font-semibold">CI/CD Pipeline Automation flow</p>
+              <div class="pg-figure border border-stone-200/80 dark:border-white/5 rounded-xl p-2 bg-stone-900/5 dark:bg-stone-950/20">
+                <img loading="lazy" decoding="async" src="images_blogs/software_testing/CICD.png" alt="GitHub Actions CI/CD Pipeline" class="w-full h-auto rounded-lg object-contain lightbox-diagram" onclick="openLightboxFromSrc(this.src, this.alt)" />
+                <p class="text-center text-xs text-stone-400 mt-2 font-semibold">CI/CD Pipeline Automation flow</p>
               </div>
 
-              <div class="border border-slate-200/80 dark:border-white/5 rounded-xl p-2 bg-slate-900/5 dark:bg-slate-950/20 shadow-md">
-                <img src="images_blogs/software_testing/ContainerDocker.png" alt="Docker Container Architecture" class="w-full h-auto rounded-lg object-contain lightbox-diagram" onclick="openLightboxFromSrc(this.src, this.alt)" />
-                <p class="text-center text-xs text-slate-400 mt-2 font-semibold">Docker Container Orchestration</p>
+              <div class="pg-figure border border-stone-200/80 dark:border-white/5 rounded-xl p-2 bg-stone-900/5 dark:bg-stone-950/20">
+                <img loading="lazy" decoding="async" src="images_blogs/software_testing/ContainerDocker.png" alt="Docker Container Architecture" class="w-full h-auto rounded-lg object-contain lightbox-diagram" onclick="openLightboxFromSrc(this.src, this.alt)" />
+                <p class="text-center text-xs text-stone-400 mt-2 font-semibold">Docker Container Orchestration</p>
               </div>
             </div>
 
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-4 border-b border-slate-200/50 dark:border-white/5 pb-2">5. Monitoring & Observability with Prometheus & Grafana</h2>
+            <h2>5. Monitoring & Observability with Prometheus & Grafana</h2>
             <p>
               To maintain system stability on production, we monitor resources and HTTP metrics to diagnose lags or memory leaks early:
             </p>
@@ -609,7 +546,7 @@ process_resident_memory_bytes / 1024 / 1024
 # 4. Total active WebSocket connections monitored dynamically
 active_connections</code></pre>
 
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-4 border-b border-slate-200/50 dark:border-white/5 pb-2">6. System Interface Showcase</h2>
+            <h2>6. System Interface Showcase</h2>
             <p>
               View the UI screenshots displaying the client shop interfaces, cart validations, and the admin system dashboard. Click on any thumbnail below to expand the zoomable carousel:
             </p>
@@ -625,7 +562,7 @@ active_connections</code></pre>
               ]'></div>
             </div>
 
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-4 border-b border-slate-200/50 dark:border-white/5 pb-2">7. Conclusion & Takeaways</h2>
+            <h2>7. Conclusion & Takeaways</h2>
             <p>
               Developing this testing suite and automating integration pipelines yields great benefits:
             </p>
@@ -638,57 +575,90 @@ active_connections</code></pre>
               Moving forward, the primary goal is expanding code coverage from the initial 30% baseline to a targeted 80% across backend controller and router scripts.
             </p>
 
-            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-4 border-b border-slate-200/50 dark:border-white/5 pb-2">8. References</h2>
+            <h2>8. References</h2>
             <p class="mb-6">
               Official documentation and libraries used to design, build, and validate the testing suite and CI/CD pipelines:
             </p>
             <div class="grid gap-3 sm:grid-cols-2">
-              <a href="https://jestjs.io/" target="_blank" rel="noopener noreferrer" class="block p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm hover:border-primary hover:shadow-md hover:scale-[1.01] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-all duration-300">
-                <span class="text-sm font-semibold text-slate-900 dark:text-white block">Jest Docs</span>
-                <span class="text-xs text-slate-500 dark:text-slate-400">Reference for writing Unit Tests, test runners, mocking functions, and Jest configs.</span>
+              <a href="https://jestjs.io/" target="_blank" rel="noopener noreferrer" class="pg-ref block p-4 rounded-xl border border-stone-200 dark:border-stone-800/80 bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800/80 transition-all duration-300">
+                <span class="text-sm font-semibold text-stone-900 dark:text-white block">Jest Docs</span>
+                <span class="text-xs text-stone-500 dark:text-stone-400">Reference for writing Unit Tests, test runners, mocking functions, and Jest configs.</span>
               </a>
-              <a href="https://github.com/ladjs/supertest" target="_blank" rel="noopener noreferrer" class="block p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm hover:border-primary hover:shadow-md hover:scale-[1.01] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-all duration-300">
-                <span class="text-sm font-semibold text-slate-900 dark:text-white block">Supertest Docs</span>
-                <span class="text-xs text-slate-500 dark:text-slate-400">Reference for integration testing HTTP API endpoints and making test requests.</span>
+              <a href="https://github.com/ladjs/supertest" target="_blank" rel="noopener noreferrer" class="pg-ref block p-4 rounded-xl border border-stone-200 dark:border-stone-800/80 bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800/80 transition-all duration-300">
+                <span class="text-sm font-semibold text-stone-900 dark:text-white block">Supertest Docs</span>
+                <span class="text-xs text-stone-500 dark:text-stone-400">Reference for integration testing HTTP API endpoints and making test requests.</span>
               </a>
-              <a href="https://github.com/nodkz/mongodb-memory-server" target="_blank" rel="noopener noreferrer" class="block p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm hover:border-primary hover:shadow-md hover:scale-[1.01] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-all duration-300">
-                <span class="text-sm font-semibold text-slate-900 dark:text-white block">Mongo Memory Server</span>
-                <span class="text-xs text-slate-500 dark:text-slate-400">Reference for running a virtual MongoDB database inside RAM for isolated unit tests.</span>
+              <a href="https://github.com/nodkz/mongodb-memory-server" target="_blank" rel="noopener noreferrer" class="pg-ref block p-4 rounded-xl border border-stone-200 dark:border-stone-800/80 bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800/80 transition-all duration-300">
+                <span class="text-sm font-semibold text-stone-900 dark:text-white block">Mongo Memory Server</span>
+                <span class="text-xs text-stone-500 dark:text-stone-400">Reference for running a virtual MongoDB database inside RAM for isolated unit tests.</span>
               </a>
-              <a href="https://docs.github.com/en/actions" target="_blank" rel="noopener noreferrer" class="block p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm hover:border-primary hover:shadow-md hover:scale-[1.01] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-all duration-300">
-                <span class="text-sm font-semibold text-slate-900 dark:text-white block">GitHub Actions Docs</span>
-                <span class="text-xs text-slate-500 dark:text-slate-400">Reference for building automated workflows, caching, docker builds, and GHCR.</span>
+              <a href="https://docs.github.com/en/actions" target="_blank" rel="noopener noreferrer" class="pg-ref block p-4 rounded-xl border border-stone-200 dark:border-stone-800/80 bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800/80 transition-all duration-300">
+                <span class="text-sm font-semibold text-stone-900 dark:text-white block">GitHub Actions Docs</span>
+                <span class="text-xs text-stone-500 dark:text-stone-400">Reference for building automated workflows, caching, docker builds, and GHCR.</span>
               </a>
-              <a href="https://docs.docker.com/" target="_blank" rel="noopener noreferrer" class="block p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm hover:border-primary hover:shadow-md hover:scale-[1.01] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-all duration-300">
-                <span class="text-sm font-semibold text-slate-900 dark:text-white block">Docker Docs</span>
-                <span class="text-xs text-slate-500 dark:text-slate-400">Reference for containerizing services, writing Dockerfiles, and compose configurations.</span>
+              <a href="https://docs.docker.com/" target="_blank" rel="noopener noreferrer" class="pg-ref block p-4 rounded-xl border border-stone-200 dark:border-stone-800/80 bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800/80 transition-all duration-300">
+                <span class="text-sm font-semibold text-stone-900 dark:text-white block">Docker Docs</span>
+                <span class="text-xs text-stone-500 dark:text-stone-400">Reference for containerizing services, writing Dockerfiles, and compose configurations.</span>
               </a>
-              <a href="https://prometheus.io/docs/" target="_blank" rel="noopener noreferrer" class="block p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-sm hover:border-primary hover:shadow-md hover:scale-[1.01] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-all duration-300">
-                <span class="text-sm font-semibold text-slate-900 dark:text-white block">Prometheus & Grafana</span>
-                <span class="text-xs text-slate-500 dark:text-slate-400">Reference for metrics scraping, PromQL monitoring commands, and visual dashboards.</span>
+              <a href="https://prometheus.io/docs/" target="_blank" rel="noopener noreferrer" class="pg-ref block p-4 rounded-xl border border-stone-200 dark:border-stone-800/80 bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800/80 transition-all duration-300">
+                <span class="text-sm font-semibold text-stone-900 dark:text-white block">Prometheus & Grafana</span>
+                <span class="text-xs text-stone-500 dark:text-stone-400">Reference for metrics scraping, PromQL monitoring commands, and visual dashboards.</span>
               </a>
             </div>
           </div>
 
         </article>
 
-        <!-- Navigation Footer -->
-        <div class="mt-16 pt-8 border-t border-slate-200 dark:border-white/5 flex items-center justify-between">
-          <a href="blog-foodfast.html" class="flex flex-col text-left group">
-            <span class="text-xs text-slate-400 group-hover:text-primary transition font-semibold">Previous Article</span>
-            <span class="text-sm font-bold text-slate-700 dark:text-slate-200 group-hover:text-primary transition font-mono"><i class="fas fa-chevron-left text-[10px] mr-1"></i> FoodFast Drone</span>
-          </a>
-          <a href="blog-smartgov.html" class="flex flex-col text-right group">
-            <span class="text-xs text-slate-400 group-hover:text-primary transition font-semibold">Next Article</span>
-            <span class="text-sm font-bold text-slate-700 dark:text-slate-200 group-hover:text-primary transition font-mono">SmartGov Copilot <i class="fas fa-chevron-right text-[10px] ml-1"></i></span>
-          </a>
-        </div>
-
+        <!-- End of post: previous / next article + back to blog -->
+        <nav class="pg-post-end" aria-label="More articles">
+          <div class="pg-post-nav">
+            <a href="blog-foodfast.html" class="pg-post-link is-prev">
+              <span class="pg-post-kicker"><span aria-hidden="true">&larr;</span> <span data-en="Previous article" data-vi="Bài trước">Previous article</span></span>
+              <span class="pg-post-title" data-en="FoodFast Drone Delivery: Production-Grade DevOps & Orchestration" data-vi="FoodFast Drone Delivery: Vận Hành Hệ Thống DevOps Tiêu Chuẩn Sản Xuất">FoodFast Drone Delivery: Production-Grade DevOps & Orchestration</span>
+            </a>
+            <a href="blog-smartgov.html" class="pg-post-link is-next">
+              <span class="pg-post-kicker"><span data-en="Next article" data-vi="Bài tiếp theo">Next article</span> <span aria-hidden="true">&rarr;</span></span>
+              <span class="pg-post-title" data-en="Building SmartGov Copilot: A Multimodal AI Assistant for Public Services" data-vi="Xây dựng Trợ lý Dịch vụ Công SmartGov Copilot với Multimodal AI">Building SmartGov Copilot: A Multimodal AI Assistant for Public Services</span>
+            </a>
+          </div>
+          <a href="blog.html" class="pg-post-back"><span aria-hidden="true">&larr;</span><span id="back-to-articles-text">Back to all articles</span></a>
+        </nav>
       </div>
     </main>
 
+    <footer class="ui-footer">
+      <div class="t-container">
+        <div class="ui-footer-top">
+          <div class="ui-footer-brand">
+            <a href="index.html" class="ui-footer-logo" aria-label="Kietnehi, back to the portfolio"><span class="ui-nav-logo-mark" aria-hidden="true"></span><span>Kietnehi</span></a>
+            <p class="ui-footer-tagline" data-en="IT Student @ Saigon University · ML / Computer Vision · Full-stack" data-vi="Sinh viên CNTT @ Đại học Sài Gòn · ML / Computer Vision · Full-stack">IT Student @ Saigon University · ML / Computer Vision · Full-stack</p>
+          </div>
+          <nav class="ui-footer-nav" aria-label="Footer">
+            <a href="index.html" data-en="Portfolio" data-vi="Trang chủ">Portfolio</a>
+            <a href="index.html#projects" data-en="Projects" data-vi="Dự án">Projects</a>
+            <a href="certificates.html" data-en="Certificates" data-vi="Chứng chỉ">Certificates</a>
+            <a href="blog.html" aria-current="page" data-en="Blog" data-vi="Blog">Blog</a>
+            <a href="index.html#contact" data-en="Contact" data-vi="Liên hệ">Contact</a>
+          </nav>
+        </div>
+        <div class="ui-footer-bottom">
+          <p>&copy; <span class="pg-year">2026</span> Phu Kiet (Kietnehi). <span data-en="All rights reserved." data-vi="Bảo lưu mọi quyền.">All rights reserved.</span></p>
+          <div class="ui-footer-meta">
+            <p><span data-en="Ho Chi Minh City, Vietnam" data-vi="TP. Hồ Chí Minh, Việt Nam">Ho Chi Minh City, Vietnam</span></p>
+            <div class="ui-footer-social">
+              <a href="https://github.com/Kietnehi" target="_blank" rel="noopener" class="ui-nav-icon-btn is-ghost" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+              <a href="https://www.linkedin.com/in/kiet-truong-63b302306/" target="_blank" rel="noopener" class="ui-nav-icon-btn is-ghost" aria-label="LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a>
+              <a href="https://www.instagram.com/kitnehi_18/" target="_blank" rel="noopener" class="ui-nav-icon-btn is-ghost" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+              <a href="mailto:truongquockiet1211@gmail.com" class="ui-nav-icon-btn is-ghost" aria-label="Email"><i class="fas fa-envelope" aria-hidden="true"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button id="toTop" type="button" class="to-top-btn" aria-label="Back to top" title="Back to top"><i class="fas fa-arrow-up"></i></button>
+    </footer>
+
     <!-- Lightbox Zoom Modal Component -->
-    <div id="lightbox-modal" class="fixed inset-0 z-[150] bg-slate-950/95 backdrop-blur-md hidden overflow-auto items-center justify-center p-4">
+    <div id="lightbox-modal" class="fixed inset-0 z-[150] bg-stone-950/95 hidden overflow-auto items-center justify-center p-4">
       <button id="lightbox-close" class="absolute top-6 right-6 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl flex items-center justify-center transition cursor-pointer z-50" title="Close (Esc)">
         <i class="fas fa-times"></i>
       </button>
@@ -699,8 +669,8 @@ active_connections</code></pre>
         <i class="fas fa-chevron-right"></i>
       </button>
       <div class="max-w-4xl max-h-[90vh] flex flex-col items-center justify-center relative m-auto">
-        <img id="lightbox-img" src="" alt="" class="max-w-full max-h-[75vh] object-contain rounded-lg shadow-2xl transition-all duration-300" />
-        <span id="lightbox-caption" class="text-sm text-slate-300 font-medium text-center mt-4 max-w-2xl font-mono"></span>
+        <img loading="lazy" decoding="async" id="lightbox-img" src="" alt="" class="max-w-full max-h-[75vh] object-contain rounded-lg transition-all duration-300" />
+        <span id="lightbox-caption" class="text-sm text-stone-300 font-medium text-center mt-4 max-w-2xl font-mono"></span>
       </div>
     </div>
 
@@ -743,31 +713,31 @@ active_connections</code></pre>
         const titleElement = document.getElementById("article-title");
         const backTextElement = document.getElementById("back-to-articles-text");
 
-        localStorage.setItem("lang", lang);
+        localStorage.setItem("language", lang);
 
         if (lang === "en") {
           contentVi.classList.add("hidden");
           contentEn.classList.remove("hidden");
           
-          btnEn.className = "px-3 py-1 rounded-lg text-xs font-bold bg-primary text-white transition-all shadow-sm";
-          btnVi.className = "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all";
+          if (btnEn) btnEn.className = "px-3 py-1 rounded-lg text-xs font-bold text-white transition-all pg-on";
+          if (btnVi) btnVi.className = "px-3 py-1 rounded-lg text-xs font-bold text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-800 transition-all";
           
           titleElement.textContent = articleTitles.en;
-          backTextElement.textContent = backTexts.en;
+          if (backTextElement) backTextElement.textContent = backTexts.en;
         } else {
           contentVi.classList.remove("hidden");
           contentEn.classList.add("hidden");
           
-          btnVi.className = "px-3 py-1 rounded-lg text-xs font-bold bg-primary text-white transition-all shadow-sm";
-          btnEn.className = "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all";
+          if (btnVi) btnVi.className = "px-3 py-1 rounded-lg text-xs font-bold text-white transition-all pg-on";
+          if (btnEn) btnEn.className = "px-3 py-1 rounded-lg text-xs font-bold text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-800 transition-all";
           
           titleElement.textContent = articleTitles.vi;
-          backTextElement.textContent = backTexts.vi;
+          if (backTextElement) backTextElement.textContent = backTexts.vi;
         }
       }
 
       // Set initial language preference
-      switchLang(localStorage.getItem("lang") || "vi");
+      switchLang(localStorage.getItem("language") || localStorage.getItem("lang") || "en");
 
       // Lightbox Modal Logic
       const lightboxModal = document.getElementById("lightbox-modal");
@@ -861,25 +831,25 @@ active_connections</code></pre>
           let activeIndex = 0;
 
           // Build HTML layout
-          container.className = "border border-slate-200/80 dark:border-white/5 rounded-xl overflow-hidden bg-slate-950/20 p-3 flex flex-col justify-between shadow-md mt-4";
+          container.className = "pg-carousel";
           
           const viewport = document.createElement("div");
-          viewport.className = "blog-carousel-main relative flex items-center justify-center bg-slate-950/40 rounded-lg group overflow-hidden";
+          viewport.className = "blog-carousel-main pg-carousel-stage";
           
           const img = document.createElement("img");
           img.src = images[activeIndex].src;
           img.alt = images[activeIndex].title;
-          img.className = "max-w-full max-h-full object-contain rounded cursor-zoom-in hover:scale-[1.01] transition-transform duration-300";
+          img.className = "pg-carousel-img";
           viewport.appendChild(img);
 
           // Buttons
           const prevBtn = document.createElement("button");
-          prevBtn.className = "absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-900/60 hover:bg-slate-900/85 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow-lg cursor-pointer";
+          prevBtn.className = "pg-carousel-btn pg-carousel-prev"; prevBtn.type = "button"; prevBtn.setAttribute("aria-label", "Previous screenshot");
           prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
           viewport.appendChild(prevBtn);
 
           const nextBtn = document.createElement("button");
-          nextBtn.className = "absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-900/60 hover:bg-slate-900/85 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow-lg cursor-pointer";
+          nextBtn.className = "pg-carousel-btn pg-carousel-next"; nextBtn.type = "button"; nextBtn.setAttribute("aria-label", "Next screenshot");
           nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
           viewport.appendChild(nextBtn);
 
@@ -887,15 +857,15 @@ active_connections</code></pre>
 
           // Info Label
           const infoDiv = document.createElement("div");
-          infoDiv.className = "mt-3 flex justify-between items-center px-2 gap-2";
+          infoDiv.className = "pg-carousel-info";
           
           const caption = document.createElement("span");
-          caption.className = "text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 text-left font-mono";
+          caption.className = "pg-carousel-caption";
           caption.textContent = images[activeIndex].title;
           infoDiv.appendChild(caption);
 
           const indicator = document.createElement("span");
-          indicator.className = "text-xs text-slate-400 font-medium whitespace-nowrap bg-slate-800/40 px-2 py-0.5 rounded font-mono";
+          indicator.className = "pg-carousel-count";
           indicator.textContent = `1 / ${images.length}`;
           infoDiv.appendChild(indicator);
 
@@ -903,13 +873,13 @@ active_connections</code></pre>
 
           // Thumbnails
           const thumbsDiv = document.createElement("div");
-          thumbsDiv.className = "flex gap-2 overflow-x-auto py-2 px-1 mt-2 max-w-full justify-start scrollbar-thin";
+          thumbsDiv.className = "pg-carousel-thumbs";
           
           images.forEach((imgData, idx) => {
             const thumb = document.createElement("img");
             thumb.src = imgData.src;
             thumb.alt = imgData.title;
-            thumb.className = `w-14 h-10 sm:w-16 sm:h-12 object-contain bg-slate-950/60 rounded border-2 cursor-pointer hover:opacity-100 transition-all ${idx === 0 ? 'border-primary opacity-100' : 'border-transparent opacity-60'}`;
+            thumb.className = `pg-carousel-thumb${idx === 0 ? ' is-active' : ''}`;
             
             thumb.addEventListener("click", () => {
               updateCarousel(idx);
@@ -929,10 +899,10 @@ active_connections</code></pre>
             const thumbs = thumbsDiv.querySelectorAll("img");
             thumbs.forEach((t, i) => {
               if (i === activeIndex) {
-                t.className = "w-14 h-10 sm:w-16 sm:h-12 object-contain bg-slate-950/60 rounded border-2 cursor-pointer hover:opacity-100 transition-all border-primary opacity-100";
+                t.className = "pg-carousel-thumb is-active";
                 t.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
               } else {
-                t.className = "w-14 h-10 sm:w-16 sm:h-12 object-contain bg-slate-950/60 rounded border-2 cursor-pointer hover:opacity-100 transition-all border-transparent opacity-60";
+                t.className = "pg-carousel-thumb";
               }
             });
           }
@@ -960,5 +930,6 @@ active_connections</code></pre>
         initCarousels();
       });
     </script>
+    <script src="enhance-pages.js"></script>
   </body>
 </html>

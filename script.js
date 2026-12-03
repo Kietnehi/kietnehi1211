@@ -48,36 +48,25 @@
 
       document.addEventListener("DOMContentLoaded", type);
 
-      // ===== NAVBAR SCROLL EFFECT =====
-      window.addEventListener("scroll", () => {
-        const navbar = document.getElementById("navbar");
-        if (window.scrollY > 20) {
-          navbar.classList.add("shadow-md");
-          navbar.classList.add("bg-white/95");
-        } else {
-          navbar.classList.remove("shadow-md");
-          navbar.classList.remove("bg-white/95");
-        }
-      });
-
-      // ===== SCROLL PROGRESS BAR =====
-      window.addEventListener("scroll", () => {
-        const scrollProgress = document.getElementById("scroll-progress");
-        const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-        const scrolled = (window.scrollY / windowHeight) * 100;
-        scrollProgress.style.width = scrolled + "%";
-      });
+      // ===== NAVBAR SCROLL STATE =====
+      const navbar = document.getElementById("navbar");
+      const syncNav = () => navbar.classList.toggle("is-scrolled", window.scrollY > 8);
+      window.addEventListener("scroll", syncNav, { passive: true });
+      syncNav();
 
       // ===== BACK TO TOP BUTTON =====
       const backToTopButton = document.getElementById("back-to-top");
       
+      // Show only after 600px and while scrolling up (or near the end), so it never sits on text being read
+      let lastScrollY = window.scrollY;
       window.addEventListener("scroll", () => {
-        if (window.scrollY > 300) {
-          backToTopButton.classList.add("show");
-        } else {
-          backToTopButton.classList.remove("show");
-        }
-      });
+        const y = window.scrollY;
+        const nearEnd = window.innerHeight + y >= document.documentElement.scrollHeight - 200;
+        if (y <= 600) backToTopButton.classList.remove("show");
+        else if (y < lastScrollY - 4 || nearEnd) backToTopButton.classList.add("show");
+        else if (y > lastScrollY + 4) backToTopButton.classList.remove("show");
+        lastScrollY = y;
+      }, { passive: true });
 
       backToTopButton.addEventListener("click", () => {
         window.scrollTo({
@@ -87,40 +76,7 @@
       });
 
       // ===== SCROLL ANIMATIONS =====
-      const observerOptions = {
-        threshold: 0.1,
-        rootMargin: "0px 0px -100px 0px"
-      };
-
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("active");
-          }
-        });
-      }, observerOptions);
-
-      // Observe all animated elements
-      document.addEventListener("DOMContentLoaded", () => {
-        const animatedElements = document.querySelectorAll(
-          ".fade-in, .slide-left, .slide-right, .scale-in"
-        );
-        animatedElements.forEach(el => observer.observe(el));
-      });
-
-      // ===== PARALLAX EFFECT =====
-      document.addEventListener("mousemove", (e) => {
-        const parallaxElements = document.querySelectorAll(".parallax");
-        const mouseX = e.clientX / window.innerWidth;
-        const mouseY = e.clientY / window.innerHeight;
-
-        parallaxElements.forEach((el, index) => {
-          const speed = (index + 1) * 20;
-          const x = (mouseX - 0.5) * speed;
-          const y = (mouseY - 0.5) * speed;
-          el.style.transform = `translate(${x}px, ${y}px)`;
-        });
-      });
+      // Round 6: replaced by the GSAP motion system in fx-b.js (section headers, cards, images).
 
       // ===== SMOOTH SCROLL FOR LINKS =====
       document.querySelectorAll('a[href^="#"]').forEach(anchor => {
@@ -140,102 +96,11 @@
         });
       });
 
-      // ===== CARD HOVER 3D EFFECT =====
-      document.querySelectorAll(".card-hover").forEach(card => {
-        card.addEventListener("mousemove", (e) => {
-          const rect = card.getBoundingClientRect();
-          const x = e.clientX - rect.left;
-          const y = e.clientY - rect.top;
-          
-          const centerX = rect.width / 2;
-          const centerY = rect.height / 2;
-          
-          const rotateX = (y - centerY) / 10;
-          const rotateY = (centerX - x) / 10;
-          
-          card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px)`;
-        });
-        
-        card.addEventListener("mouseleave", () => {
-          card.style.transform = "";
-        });
-      });
-
-      // ===== LAZY LOAD IMAGES WITH FADE-IN =====
-      const imageObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            const img = entry.target;
-            img.style.opacity = "0";
-            img.style.transition = "opacity 0.5s ease-in";
-            
-            if (img.dataset.src) {
-              img.src = img.dataset.src;
-            }
-            
-            img.onload = () => {
-              img.style.opacity = "1";
-            };
-            
-            imageObserver.unobserve(img);
-          }
-        });
-      });
-
-      document.querySelectorAll("img[loading='lazy']").forEach(img => {
-        imageObserver.observe(img);
-      });
-
       // ===== STAGGER ANIMATION FOR LISTS =====
-      document.addEventListener("DOMContentLoaded", () => {
-        const lists = document.querySelectorAll(".grid, .flex");
-        lists.forEach(list => {
-          const children = Array.from(list.children);
-          children.forEach((child, index) => {
-            if (child.classList.contains("fade-in") || 
-                child.classList.contains("slide-left") || 
-                child.classList.contains("slide-right")) {
-              child.style.transitionDelay = `${index * 0.1}s`;
-            }
-          });
-        });
-      });
-
-      // ===== CURSOR TRAIL EFFECT (OPTIONAL - SUBTLE) =====
-      let cursorTrail = [];
-      const trailLength = 5;
-
-      document.addEventListener("mousemove", (e) => {
-        cursorTrail.push({ x: e.clientX, y: e.clientY, time: Date.now() });
-        if (cursorTrail.length > trailLength) {
-          cursorTrail.shift();
-        }
-      });
-
-      // ===== PERFORMANCE OPTIMIZATION =====
-      let ticking = false;
-      
-      function updateAnimations() {
-        // Batch DOM updates here if needed
-        ticking = false;
-      }
-
-      window.addEventListener("scroll", () => {
-        if (!ticking) {
-          window.requestAnimationFrame(updateAnimations);
-          ticking = true;
-        }
-      });
+      // Round 6: staggering is handled by fx-b.js.
 
       // ===== PRELOAD CRITICAL ASSETS =====
-      window.addEventListener("load", () => {
-        // Add fade-in effect to body after load
-        document.body.style.opacity = "0";
-        document.body.style.transition = "opacity 0.3s ease-in";
-        setTimeout(() => {
-          document.body.style.opacity = "1";
-        }, 100);
-      });
+      // (the old body opacity 0 -> 1 flash on window.load was removed: it blanked the page after the preloader)
 
       // ===== EASTER EGG: KONAMI CODE =====
       let konamiCode = [];
@@ -256,16 +121,16 @@
 
       // ===== CONSOLE MESSAGE =====
       console.log(
-        "%c👋 Hello Developer!",
-        "font-size: 20px; font-weight: bold; color: #6366f1;"
+        "%cHello, developer.",
+        "font-size: 20px; font-weight: bold; color: #1c1917;"
       );
       console.log(
         "%cWelcome to my portfolio. Feel free to explore the code!",
-        "font-size: 14px; color: #64748b;"
+        "font-size: 14px; color: #78716c;"
       );
       console.log(
-        "%c💼 GitHub: https://github.com/Kietnehi",
-        "font-size: 12px; color: #ec4899;"
+        "%cGitHub: https://github.com/Kietnehi",
+        "font-size: 12px; color: #c2410c;"
       );
 
       // ===== DARK MODE TOGGLE =====
@@ -373,51 +238,10 @@
 
       function updateContent() {
         const t = translations[currentLang];
-        
-        // Update welcome badge
-        const welcomeBadge = document.querySelector(".inline-block.px-3.py-1.bg-indigo-50");
-        if (welcomeBadge) welcomeBadge.textContent = t.welcome;
-
-        // Update description
-        const description = document.querySelector("section#about p.text-base");
+        // Hero bio keeps its <b> emphasis, so it is swapped as HTML. All other strings use data-en/data-vi.
+        const description = document.getElementById("hero-desc");
         if (description) description.innerHTML = t.description;
-
-        // Update buttons
-        const downloadBtn = document.querySelector("a[href*='drive.google.com']");
-        if (downloadBtn) {
-          downloadBtn.innerHTML = `<i class="fas fa-file-download"></i> ${t.downloadCV}`;
-        }
-
-        // Update Follow me text
-        const followText = document.querySelector("span.tracking-wider");
-        if (followText && followText.textContent.includes("Follow")) {
-          followText.textContent = t.followMe;
-        }
-
-        // Update GitHub Stats section
-        const githubTitle = document.querySelector("#github-stats h2");
-        if (githubTitle) githubTitle.textContent = t.githubStatsTitle;
-        
-        const githubDesc = document.querySelector("#github-stats p.mt-2");
-        if (githubDesc) githubDesc.textContent = t.githubStatsDesc;
-
-        // Update Skills section
-        const skillsTitle = document.querySelector("#skills h2");
-        if (skillsTitle) skillsTitle.textContent = t.skillsTitle;
-
-        // Update Projects section
-        const projectsTitle = document.querySelector("#projects h2");
-        if (projectsTitle) projectsTitle.textContent = t.projectsTitle;
-
-        const projectsDesc = document.querySelector("#projects p.text-gray-400");
-        if (projectsDesc) projectsDesc.textContent = t.projectsDesc;
-
-        // Update Contact section
-        const contactTitle = document.querySelector("#contact h2");
-        if (contactTitle) contactTitle.textContent = t.contactTitle;
-
-        const contactDesc = document.querySelector("#contact p.text-sm");
-        if (contactDesc) contactDesc.textContent = t.contactDesc;
+        document.documentElement.lang = currentLang === "vi" ? "vi" : "en";
       }
 
       // Initialize language
@@ -426,297 +250,30 @@
       langToggle.addEventListener("click", switchLanguage);
       langToggleMobile.addEventListener("click", switchLanguage);
 
-        // Scroll reveal
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) e.target.classList.add("is-visible");
-      });
-    },
-    { threshold: 0.12 }
-  );
-
-  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
-
-  // Back to top button
-  const toTop = document.getElementById("toTop");
-  const toggleToTop = () => {
-    if (window.scrollY > 500) toTop.classList.add("show");
-    else toTop.classList.remove("show");
-  };
-  window.addEventListener("scroll", toggleToTop);
-  toggleToTop();
-
-  toTop?.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
+  // (old .reveal observer removed in round 6: fx-b.js owns scroll reveals)
 // ===== PREMIUM PRELOADER =====
 (function () {
   const loader = document.getElementById("preloader");
   if (!loader) return;
-
-  const canvas = document.getElementById("loader-particles");
-  const progressBar = document.getElementById("loader-progress-bar");
-  const percentEl = document.getElementById("loader-percent");
-
-  // --- Particle & Neural Network system ---
-  if (canvas) {
-    const ctx = canvas.getContext("2d");
-    let W, H;
-    let particles = [];
-    let pulses = [];
-    const MAX_PULSES = 7;
-    const CONNECTION_DIST = 130;
-    let PARTICLE_COUNT = window.innerWidth < 768 ? 25 : 50;
-
-    let mouse = { x: 0, y: 0, active: false };
-
-    // Capture mouse moves inside the preloader container
-    loader.addEventListener("mousemove", (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-      mouse.active = true;
-    });
-
-    loader.addEventListener("mouseleave", () => {
-      mouse.active = false;
-    });
-
-    // Custom colors matching the design system
-    const COLORS = [
-      { r: 0, g: 242, b: 254 },   // Cyan
-      { r: 124, g: 58, b: 237 },  // Violet
-      { r: 59, g: 130, b: 246 },  // Blue
-      { r: 255, g: 255, b: 255 }  // White/Highlight
-    ];
-
-    function resizeCanvas() {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-      PARTICLE_COUNT = window.innerWidth < 768 ? 25 : 50;
-    }
-
-    function getRandomColor() {
-      return COLORS[Math.floor(Math.random() * COLORS.length)];
-    }
-
-    function createParticle() {
-      const color = getRandomColor();
-      return {
-        x: Math.random() * W,
-        y: Math.random() * H,
-        vx: (Math.random() - 0.5) * 0.25,
-        vy: (Math.random() - 0.5) * 0.25,
-        r: Math.random() * 1.8 + 1, // 1 to 2.8
-        color: color,
-        alpha: Math.random() * 0.4 + 0.35, // 0.35 to 0.75
-        isGlowNode: Math.random() > 0.88 // ~12% chance to be a glowing neural hub node
-      };
-    }
-
-    function initParticles() {
-      resizeCanvas();
-      particles = Array.from({ length: PARTICLE_COUNT }, createParticle);
-      pulses = [];
-    }
-
-    function drawParticles() {
-      ctx.clearRect(0, 0, W, H);
-
-      const activeConnections = [];
-      const CONNECTION_DIST_SQ = CONNECTION_DIST * CONNECTION_DIST;
-
-      // OPTIMIZATION: Batch connection line drawing into a single path
-      ctx.beginPath();
-      ctx.strokeStyle = "rgba(0, 242, 254, 0.08)";
-      ctx.lineWidth = 0.5;
-
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const distSq = dx * dx + dy * dy;
-          
-          if (distSq < CONNECTION_DIST_SQ) {
-            const dist = Math.sqrt(distSq);
-            activeConnections.push({ p1: particles[i], p2: particles[j], dist: dist });
-            
-            // Add connection line segment to batch path
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-          }
-        }
-      }
-      ctx.stroke(); // Draw all connection lines in one single call!
-
-      // OPTIMIZATION: Batch mouse connections
-      if (mouse.active) {
-        ctx.beginPath();
-        ctx.strokeStyle = "rgba(0, 242, 254, 0.07)";
-        ctx.lineWidth = 0.5;
-        const MOUSE_DIST_SQ = 150 * 150;
-        const MOUSE_PULL_SQ = 180 * 180;
-
-        particles.forEach((p) => {
-          const mdx = mouse.x - p.x;
-          const mdy = mouse.y - p.y;
-          const mdistSq = mdx * mdx + mdy * mdy;
-          
-          if (mdistSq < MOUSE_PULL_SQ) {
-            const mdist = Math.sqrt(mdistSq);
-            // Apply gentle gravity pull
-            const force = (180 - mdist) / 180;
-            p.vx += (mdx / mdist) * force * 0.02;
-            p.vy += (mdy / mdist) * force * 0.02;
-            
-            if (mdistSq < MOUSE_DIST_SQ) {
-              ctx.moveTo(p.x, p.y);
-              ctx.lineTo(mouse.x, mouse.y);
-            }
-          }
-        });
-        ctx.stroke(); // Draw all mouse connection lines in one call!
-      }
-
-      // Draw & move particles
-      particles.forEach((p) => {
-        // Apply velocity
-        p.x += p.vx;
-        p.y += p.vy;
-        
-        // Damp velocity to keep movement smooth and prevent acceleration explosion
-        p.vx *= 0.98;
-        p.vy *= 0.98;
-
-        // Caps max speed
-        const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
-        const maxSpeed = 0.5;
-        if (speed > maxSpeed) {
-          p.vx = (p.vx / speed) * maxSpeed;
-          p.vy = (p.vy / speed) * maxSpeed;
-        }
-
-        // Bounce on boundaries
-        if (p.x < 0) { p.x = 0; p.vx *= -1; }
-        else if (p.x > W) { p.x = W; p.vx *= -1; }
-        
-        if (p.y < 0) { p.y = 0; p.vy *= -1; }
-        else if (p.y > H) { p.y = H; p.vy *= -1; }
-
-        // Draw node glow (double circle)
-        if (p.isGlowNode) {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r * 2.5, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${p.color.r}, ${p.color.g}, ${p.color.b}, ${(p.alpha * 0.12).toFixed(3)})`;
-          ctx.fill();
-        }
-
-        // Draw node core
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${p.color.r}, ${p.color.g}, ${p.color.b}, ${p.alpha.toFixed(3)})`;
-        ctx.fill();
-      });
-
-      // Spawn pulses randomly on active connections
-      if (activeConnections.length > 0 && pulses.length < MAX_PULSES && Math.random() < 0.04) {
-        const conn = activeConnections[Math.floor(Math.random() * activeConnections.length)];
-        const startNode = Math.random() > 0.5 ? conn.p1 : conn.p2;
-        const endNode = startNode === conn.p1 ? conn.p2 : conn.p1;
-        
-        pulses.push({
-          from: startNode,
-          to: endNode,
-          progress: 0,
-          speed: 0.007 + Math.random() * 0.008,
-          color: startNode.color,
-          r: Math.random() * 1.0 + 1.0,
-          history: [] // positions trail
-        });
-      }
-
-      // Update and draw active pulses with fading trails (shorter trails for performance)
-      for (let i = pulses.length - 1; i >= 0; i--) {
-        const pulse = pulses[i];
-        
-        // Calculate current position
-        const px = pulse.from.x + (pulse.to.x - pulse.from.x) * pulse.progress;
-        const py = pulse.from.y + (pulse.to.y - pulse.from.y) * pulse.progress;
-
-        // Update trail history (max 4 points for performance)
-        pulse.history.push({ x: px, y: py });
-        if (pulse.history.length > 4) {
-          pulse.history.shift();
-        }
-
-        // Draw trail dots
-        pulse.history.forEach((pt, idx) => {
-          const ratio = idx / pulse.history.length;
-          const trailAlpha = 0.4 * ratio;
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, pulse.r * (0.5 + 0.5 * ratio), 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${pulse.color.r}, ${pulse.color.g}, ${pulse.color.b}, ${trailAlpha.toFixed(3)})`;
-          ctx.fill();
-        });
-
-        // Draw primary pulse core
-        ctx.beginPath();
-        ctx.arc(px, py, pulse.r * 1.1, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${pulse.color.r}, ${pulse.color.g}, ${pulse.color.b}, 0.9)`;
-        ctx.fill();
-
-        // Increment progress
-        pulse.progress += pulse.speed;
-        if (pulse.progress >= 1) {
-          pulses.splice(i, 1);
-        }
-      }
-
-      // Loop if not hidden
-      if (!loader.classList.contains("hide")) {
-        requestAnimationFrame(drawParticles);
-      }
-    }
-
-    initParticles();
-    drawParticles();
-    window.addEventListener("resize", resizeCanvas);
+  // Shown once per browser session (decided by the inline script in <head>); later loads skip it
+  if (document.documentElement.classList.contains("no-loader")) {
+    loader.remove();
+    document.body.classList.remove("loading");
+    return;
   }
-
-  // --- Progress animation ---
-  const DURATION = 2200; // ms
-  let startTime = null;
-
-  function easeOutCubic(t) {
-    return 1 - Math.pow(1 - t, 3);
+  // --- Timing lives in CSS (enhance-top.css "kn-loader-out"): the wordmark fades out from 0.35 s and
+  //     is gone by ~0.6 s, even if this script is delayed by slow CDN assets. JS only cleans up. ---
+  let done = false;
+  function finish() {
+    if (done) return;
+    done = true;
+    loader.classList.add("hide");
+    document.body.classList.remove("loading");
+    setTimeout(() => loader.remove(), 50);
   }
-
-  function animateProgress(timestamp) {
-    if (!startTime) startTime = timestamp;
-    const elapsed = timestamp - startTime;
-    const rawProgress = Math.min(elapsed / DURATION, 1);
-    const progress = easeOutCubic(rawProgress);
-    const percent = Math.round(progress * 100);
-
-    if (progressBar) progressBar.style.width = percent + "%";
-    if (percentEl) percentEl.textContent = percent + "%";
-
-    if (rawProgress < 1) {
-      requestAnimationFrame(animateProgress);
-    } else {
-      // Done — fade out
-      setTimeout(() => {
-        loader.classList.add("hide");
-        document.body.classList.remove("loading");
-        setTimeout(() => loader.remove(), 900);
-      }, 400);
-    }
-  }
-
-  // Start progress bar animation after a short entrance delay
-  setTimeout(() => {
-    requestAnimationFrame(animateProgress);
-  }, 600);
+  loader.addEventListener("animationend", (e) => { if (e.animationName === "kn-loader-out") finish(); });
+  if (getComputedStyle(loader).visibility === "hidden") finish();
+  setTimeout(finish, 700); // cap when the CSS animation is unavailable
 })();
 
 // ===== PROJECT PAGINATION =====
@@ -729,7 +286,7 @@ let currentPage = 1;
 const projectsPerPage = 6;
 const totalPages = Math.ceil(projectCards.length / projectsPerPage);
 
-function showPage(page) {
+function showPage(page, skipScroll) {
   currentPage = page;
   
   // Hide all project cards
@@ -753,7 +310,7 @@ function showPage(page) {
   updatePageNumbers();
   
   // Scroll to projects section smoothly
-  document.getElementById('projects').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!skipScroll) document.getElementById('projects').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function updatePageNumbers() {
@@ -761,12 +318,11 @@ function updatePageNumbers() {
   
   for (let i = 1; i <= totalPages; i++) {
     const pageBtn = document.createElement('button');
+    pageBtn.type = 'button';
     pageBtn.textContent = i;
-    pageBtn.className = `w-10 h-10 rounded-lg transition-all ${
-      i === currentPage 
-        ? 'bg-indigo-600 text-white font-bold shadow-lg' 
-        : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-    }`;
+    pageBtn.className = i === currentPage ? 'pager-btn is-active' : 'pager-btn';
+    pageBtn.setAttribute('aria-label', 'Page ' + i);
+    if (i === currentPage) pageBtn.setAttribute('aria-current', 'page');
     
     pageBtn.addEventListener('click', () => showPage(i));
     pageNumbersContainer.appendChild(pageBtn);
@@ -786,7 +342,7 @@ nextPageBtn.addEventListener('click', () => {
 });
 
 // Initialize pagination on page load
-showPage(1);
+showPage(1, true); // no auto-scroll on initial load
 
 // ===== AI CHATBOT WIDGET =====
 (function () {
@@ -988,7 +544,7 @@ showPage(1);
 
   // ── Confetti effect ──────────────────────────────────────────
   function fireConfetti() {
-    const colors = ['#6366f1', '#ec4899', '#10b981', '#fb923c', '#3b82f6'];
+    const colors = ['#1c1917', '#78716c', '#d6d3d1', '#ea580c'];
     for (let i = 0; i < 40; i++) {
       const p = document.createElement('div');
       p.className = 'chat-confetti-particle';
@@ -1030,7 +586,7 @@ showPage(1);
     if (sender === 'bot') {
       const av = document.createElement('div');
       av.className = 'chat-msg-avatar';
-      av.textContent = '🤖';
+      av.textContent = 'K';
       wrap.appendChild(av);
     }
     const bubble = document.createElement('div');
@@ -1047,7 +603,7 @@ showPage(1);
     wrap.id = 'chat-typing-indicator';
     const av = document.createElement('div');
     av.className = 'chat-msg-avatar';
-    av.textContent = '🤖';
+    av.textContent = 'K';
     const dots = document.createElement('div');
     dots.className = 'chat-typing';
     dots.innerHTML = '<span></span><span></span><span></span>';
@@ -1111,7 +667,7 @@ showPage(1);
       const btn = document.createElement('button');
       btn.className = 'chat-suggest';
       btn.dataset.q = chip.q;
-      btn.textContent = chip.label;
+      btn.textContent = chip.label.replace(/^[^\p{L}\p{N}]+/u, '').trim();
       btn.addEventListener('click', () => {
         const wasOpen = isOpen;
         if (!wasOpen) openChat();
@@ -1195,85 +751,6 @@ showPage(1);
 })();
 
 
-// ===== NEURAL NETWORK PARTICLES =====
-(function () {
-  const canvas = document.getElementById('neural-canvas');
-  if (!canvas) return;
-
-  const ctx = canvas.getContext('2d');
-  const isDark = () => document.documentElement.classList.contains('dark');
-
-  let W, H, nodes = [];
-  const COUNT = window.innerWidth < 768 ? 40 : 70;
-  const MAX_DIST = 140;
-
-  function resize() {
-    const section = canvas.parentElement;
-    W = canvas.width  = section.offsetWidth;
-    H = canvas.height = section.offsetHeight;
-  }
-
-  function randBetween(a, b) { return a + Math.random() * (b - a); }
-
-  function init() {
-    resize();
-    nodes = Array.from({ length: COUNT }, () => ({
-      x: Math.random() * W,
-      y: Math.random() * H,
-      vx: randBetween(-0.3, 0.3),
-      vy: randBetween(-0.3, 0.3),
-      r: randBetween(2, 4),
-    }));
-  }
-
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-    const dark = isDark();
-    const nodeColor = dark ? 'rgba(99,102,241,0.55)' : 'rgba(99,102,241,0.35)';
-    const lineBase  = dark ? '99,102,241'            : '99,102,241';
-
-    // Move nodes
-    nodes.forEach(n => {
-      n.x += n.vx;
-      n.y += n.vy;
-      if (n.x < 0 || n.x > W) n.vx *= -1;
-      if (n.y < 0 || n.y > H) n.vy *= -1;
-    });
-
-    // Draw lines
-    for (let i = 0; i < nodes.length; i++) {
-      for (let j = i + 1; j < nodes.length; j++) {
-        const dx = nodes[i].x - nodes[j].x;
-        const dy = nodes[i].y - nodes[j].y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < MAX_DIST) {
-          const alpha = (1 - dist / MAX_DIST) * (dark ? 0.25 : 0.15);
-          ctx.strokeStyle = `rgba(${lineBase},${alpha})`;
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(nodes[i].x, nodes[i].y);
-          ctx.lineTo(nodes[j].x, nodes[j].y);
-          ctx.stroke();
-        }
-      }
-    }
-
-    // Draw nodes
-    nodes.forEach(n => {
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-      ctx.fillStyle = nodeColor;
-      ctx.fill();
-    });
-
-    requestAnimationFrame(draw);
-  }
-
-  window.addEventListener('resize', () => { resize(); });
-  init();
-  draw();
-})();
-
 // ===== COUNT-UP ANIMATION =====
 function animateCountUp(el) {
   const target = parseInt(el.dataset.count, 10);
@@ -1326,44 +803,44 @@ sections.forEach(sec => spyObserver.observe(sec));
   const PROMPT = 'kietnehi@macbook ~ % ';
   const PAUSE_AFTER_DONE = 1800; // ms to show completed screen before clearing
 
-  const lines = [
+  const lines = window.__termLines = [
     { type: 'cmd',   cmd: 'whoami' },
-    { type: 'out',   parts: [{ cls: 'term-green', text: 'Truong Phu Kiet' }, { cls: 'term-comment', text: '  —  AI / ML Engineer & Computer Vision Enthusiast' }] },
+    { type: 'out',   parts: [{ cls: 'term-hi', text: 'Truong Phu Kiet' }, { cls: 'term-comment', text: '  —  AI / ML Engineer & Computer Vision Enthusiast' }] },
     { type: 'blank' },
 
     { type: 'cmd',   cmd: 'cat about.txt' },
-    { type: 'out',   parts: [{ cls: 'term-blue',   text: '🎓 ' }, { cls: '', text: 'IT Student @ Saigon University (SGU)' }] },
-    { type: 'out',   parts: [{ cls: 'term-purple', text: '🧠 ' }, { cls: '', text: 'Passionate about Deep Learning & Computer Vision' }] },
-    { type: 'out',   parts: [{ cls: 'term-yellow', text: '🤖 ' }, { cls: '', text: 'Building intelligent systems that see like humans' }] },
+    { type: 'out',   parts: [{ cls: 'term-dim',   text: '- ' }, { cls: '', text: 'IT Student @ Saigon University (SGU)' }] },
+    { type: 'out',   parts: [{ cls: 'term-dim', text: '- ' }, { cls: '', text: 'Passionate about Deep Learning & Computer Vision' }] },
+    { type: 'out',   parts: [{ cls: 'term-dim', text: '- ' }, { cls: '', text: 'Building intelligent systems that see like humans' }] },
     { type: 'blank' },
 
     { type: 'cmd',   cmd: 'ls skills/' },
     { type: 'out',   parts: [
-        { cls: 'term-green',  text: 'Python   ' },
-        { cls: 'term-blue',   text: 'PyTorch   ' },
-        { cls: 'term-yellow', text: 'TensorFlow   ' },
-        { cls: 'term-pink',   text: 'OpenCV   ' },
-        { cls: 'term-purple', text: 'YOLO' },
+        { cls: 'term-hi',  text: 'Python   ' },
+        { cls: 'term-dim',   text: 'PyTorch   ' },
+        { cls: 'term-dim', text: 'TensorFlow   ' },
+        { cls: 'term-hi',   text: 'OpenCV   ' },
+        { cls: 'term-dim', text: 'YOLO' },
     ]},
     { type: 'out',   parts: [
-        { cls: 'term-green',  text: 'LangChain   ' },
-        { cls: 'term-blue',   text: 'FastAPI   ' },
-        { cls: 'term-yellow', text: 'Scikit-learn   ' },
-        { cls: 'term-pink',   text: 'Docker' },
+        { cls: 'term-hi',  text: 'LangChain   ' },
+        { cls: 'term-dim',   text: 'FastAPI   ' },
+        { cls: 'term-dim', text: 'Scikit-learn   ' },
+        { cls: 'term-hi',   text: 'Docker' },
     ]},
     { type: 'blank' },
 
     { type: 'cmd',   cmd: 'git log --oneline -4' },
-    { type: 'out',   parts: [{ cls: 'term-yellow', text: 'a3f1b2c ' }, { cls: '', text: '🧠 Trained YOLO model for real-time object detection' }] },
-    { type: 'out',   parts: [{ cls: 'term-yellow', text: '7d4e9a1 ' }, { cls: '', text: '🎯 Built RAG pipeline with LangChain + ChromaDB' }] },
-    { type: 'out',   parts: [{ cls: 'term-yellow', text: '2c8f0e5 ' }, { cls: '', text: '🖼️  Image classification with ResNet — 94% accuracy' }] },
-    { type: 'out',   parts: [{ cls: 'term-yellow', text: '1a9b3d7 ' }, { cls: '', text: '🤖 AI Agent with multi-tool & memory support' }] },
+    { type: 'out',   parts: [{ cls: 'term-dim', text: 'a3f1b2c ' }, { cls: '', text: 'Trained YOLO model for real-time object detection' }] },
+    { type: 'out',   parts: [{ cls: 'term-dim', text: '7d4e9a1 ' }, { cls: '', text: 'Built RAG pipeline with LangChain + ChromaDB' }] },
+    { type: 'out',   parts: [{ cls: 'term-dim', text: '2c8f0e5 ' }, { cls: '', text: 'Image classification with ResNet — 94% accuracy' }] },
+    { type: 'out',   parts: [{ cls: 'term-dim', text: '1a9b3d7 ' }, { cls: '', text: 'AI Agent with multi-tool & memory support' }] },
     { type: 'blank' },
 
     { type: 'cmd',   cmd: './run_passion.sh' },
     { type: 'out',   parts: [{ cls: 'term-comment', text: '# Initializing...' }] },
-    { type: 'out',   parts: [{ cls: 'term-green',  text: '██████████ ' }, { cls: 'term-blue', text: '100%  ' }, { cls: '', text: 'Ready.' }] },
-    { type: 'out',   parts: [{ cls: 'term-pink',   text: '"Turning data into intelligence, one model at a time." ✨' }] },
+    { type: 'out',   parts: [{ cls: 'term-hi',  text: '██████████ ' }, { cls: 'term-dim', text: '100%  ' }, { cls: '', text: 'Ready.' }] },
+    { type: 'out',   parts: [{ cls: 'term-hi',   text: '"Turning data into intelligence, one model at a time."' }] },
   ];
 
   function buildLine(entry) {
@@ -1431,8 +908,9 @@ sections.forEach(sec => spyObserver.observe(sec));
 
   function runLoop() {
     let delay = 0;
+    const INSTANT = 7; // whoami + about.txt print immediately, the rest types quickly (~1.2 s total)
     lines.forEach((entry, i) => {
-      const gap = entry.type === 'cmd' ? 500 : entry.type === 'blank' ? 100 : 200;
+      const gap = i <= INSTANT ? 0 : entry.type === 'cmd' ? 130 : entry.type === 'blank' ? 10 : 30;
       delay += gap;
       setTimeout(() => {
         removeCursor();
@@ -1442,8 +920,10 @@ sections.forEach(sec => spyObserver.observe(sec));
         // After last line, show cursor then loop
         if (i === lines.length - 1) {
           setTimeout(() => {
-            appendCursor();
-            setTimeout(clearAndRestart, PAUSE_AFTER_DONE);
+            appendCursor(); // play once and keep the finished session on screen
+            // Round 6: hand over to the interactive shell in fx-a.js (it may load before or after this point)
+            window.__termIntroDone = true;
+            document.dispatchEvent(new CustomEvent('terminal:intro-done'));
           }, 300);
         }
       }, delay);
@@ -1458,7 +938,7 @@ sections.forEach(sec => spyObserver.observe(sec));
         runLoop();
         termObs.disconnect();
       }
-    }, { threshold: 0.3 });
+    }, { threshold: 0, rootMargin: '0px 0px 60% 0px' }); // start while the section approaches
     termObs.observe(termSection);
   }
 })();

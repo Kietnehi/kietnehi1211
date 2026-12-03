@@ -1,0 +1,167 @@
+/* ==========================================================================
+   theme.css — "Ink & Signal" design system (round 5).
+   Loaded LAST on every page. Single source of truth for colour, type,
+   radius, borders and base components. No gradients, no glows, no blur.
+   Change the accent in ONE place: --t-accent / --t-accent-ink below.
+   ========================================================================== */
+
+:root {
+  /* Neutrals (warm stone) */
+  --t-bg: #fafaf9;            /* page */
+  --t-bg-alt: #f5f5f4;        /* alternate section */
+  --t-surface: #ffffff;       /* cards */
+  --t-surface-2: #f5f5f4;     /* inset / tiles */
+  --t-border: #e7e5e4;
+  --t-border-strong: #d6d3d1;
+  --t-text: #1c1917;          /* ink */
+  --t-text-2: #44403c;        /* body */
+  --t-muted: #736c67;         /* captions: AA (4.7:1) on bg, bg-alt and surface */
+
+  /* One accent. Used for links, active states, focus, small markers only. */
+  --t-accent: #ea580c;        /* fills: dots, bars, underline */
+  --t-accent-ink: #c2410c;    /* accent TEXT on light surfaces (AA) */
+  --t-accent-soft: #fff1e8;   /* very light tint for selected states */
+
+  /* Primary action = ink, not accent */
+  --t-primary: #1c1917;
+  --t-primary-text: #ffffff;
+  --t-primary-hover: #292524;
+
+  --t-success: #15803d;
+  --t-warning: #a16207;
+
+  --t-radius-sm: 6px;
+  --t-radius: 10px;
+  --t-radius-lg: 14px;
+
+  --t-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+  --t-shadow-hover: 0 4px 16px -6px rgba(28, 25, 23, 0.12);
+
+  --t-font-sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --t-font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --t-container: 1120px;
+  --t-section-y: clamp(4rem, 7vw, 6.5rem);
+  --t-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+html.dark {
+  --t-bg: #0b0b0a;
+  --t-bg-alt: #111110;
+  --t-surface: #141413;
+  --t-surface-2: #1c1b19;
+  --t-border: #262524;
+  --t-border-strong: #3a3836;
+  --t-text: #f5f5f4;
+  --t-text-2: #d6d3d1;
+  --t-muted: #a8a29e;
+
+  --t-accent: #fb923c;
+  --t-accent-ink: #fdba74;
+  --t-accent-soft: rgba(251, 146, 60, 0.12);
+
+  --t-primary: #f5f5f4;
+  --t-primary-text: #0b0b0a;
+  --t-primary-hover: #e7e5e4;
+
+  --t-success: #4ade80;
+  --t-warning: #facc15;
+
+  --t-shadow: none;
+  --t-shadow-hover: 0 6px 20px -8px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- Base ---------- */
+html, body { background: var(--t-bg) !important; }
+body {
+  color: var(--t-text-2);
+  font-family: var(--t-font-sans) !important;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, h5, h6, .font-display,
+body :is(h1, h2, h3, h4, h5, h6) { /* 2nd selector outranks Tailwind preflight (injected later, resets weight) */
+  font-family: var(--t-font-sans) !important;
+  color: var(--t-text);
+  letter-spacing: -0.025em;
+  font-weight: 600;
+}
+code, pre, kbd, samp, .font-mono { font-family: var(--t-font-mono) !important; }
+::selection { background: var(--t-accent); color: #fff; }
+
+a { text-underline-offset: 3px; }
+
+:where(a, button, [role="button"], input, textarea, select, summary):focus-visible {
+  outline: 2px solid var(--t-accent) !important;
+  outline-offset: 2px;
+  border-radius: var(--t-radius-sm);
+}
+
+/* ---------- Safety net: no gradient text anywhere ----------
+   Elements that used `text-transparent bg-clip-text bg-gradient-*` would
+   become invisible once gradients are removed. Give them solid ink. */
+.bg-clip-text, .text-transparent, .ui-gradient-text {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: var(--t-text) !important;
+}
+
+/* ---------- Layout primitives ---------- */
+.t-container { width: 100%; max-width: var(--t-container); margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 2rem); }
+.t-section { padding-block: var(--t-section-y); }
+.t-section--alt { background: var(--t-bg-alt); }
+
+/* Section header: mono index label + title + optional lead. Left-aligned. */
+.t-kicker {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  font-family: var(--t-font-mono); font-size: 0.75rem; font-weight: 500;
+  letter-spacing: 0.04em; text-transform: uppercase; color: var(--t-muted);
+}
+.t-kicker::before { content: ""; width: 6px; height: 6px; border-radius: 1px; background: var(--t-accent); }
+.t-kicker .t-num { color: var(--t-text); }
+.t-title { font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 1.1; margin-top: 0.75rem; font-weight: 600; color: var(--t-text); }
+.t-lead { margin-top: 0.75rem; max-width: 60ch; color: var(--t-muted); font-size: 1rem; line-height: 1.6; }
+
+/* ---------- Components ---------- */
+.t-card {
+  background: var(--t-surface); border: 1px solid var(--t-border);
+  border-radius: var(--t-radius-lg); box-shadow: var(--t-shadow);
+  transition: border-color .2s var(--t-ease), box-shadow .2s var(--t-ease), transform .2s var(--t-ease);
+}
+.t-card--hover:hover { border-color: var(--t-border-strong); box-shadow: var(--t-shadow-hover); }
+
+.t-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  height: 2.5rem; padding: 0 1rem; border-radius: var(--t-radius);
+  font-size: 0.875rem; font-weight: 500; line-height: 1; white-space: nowrap;
+  border: 1px solid transparent; text-decoration: none; cursor: pointer;
+  transition: background-color .15s var(--t-ease), border-color .15s var(--t-ease), color .15s var(--t-ease);
+}
+.t-btn--primary { background: var(--t-primary); color: var(--t-primary-text); }
+.t-btn--primary:hover { background: var(--t-primary-hover); }
+.t-btn--secondary { background: var(--t-surface); color: var(--t-text); border-color: var(--t-border-strong); }
+.t-btn--secondary:hover { background: var(--t-surface-2); }
+.t-btn--ghost { background: transparent; color: var(--t-text); }
+.t-btn--ghost:hover { background: var(--t-surface-2); }
+.t-btn--sm { height: 2rem; padding: 0 0.75rem; font-size: 0.8125rem; }
+
+.t-link { color: var(--t-accent-ink); font-weight: 500; text-decoration: none; }
+.t-link:hover { text-decoration: underline; }
+
+.t-chip {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  height: 1.5rem; padding: 0 0.5rem; border-radius: var(--t-radius-sm);
+  font-size: 0.75rem; font-weight: 500; color: var(--t-text-2);
+  background: var(--t-surface-2); border: 1px solid var(--t-border);
+}
+.t-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--t-accent); display: inline-block; }
+.t-dot--success { background: var(--t-success); }
+
+.t-meta { font-family: var(--t-font-mono); font-size: 0.75rem; color: var(--t-muted); }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

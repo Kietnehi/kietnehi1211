@@ -4,559 +4,322 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Blog | Phu Kiet (Kietnehi)</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="enhance-pages.css" />
     <script>
-      tailwind.config = {
-        darkMode: "class",
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ["Inter", "sans-serif"],
-            },
-            colors: {
-              primary: "#6366f1",
-              secondary: "#0f172a",
-              accent: "#ec4899",
-            },
-          },
-        },
-      };
+      /* apply the saved theme before first paint (same key as index) */
+      if (localStorage.getItem("theme") === "dark") document.documentElement.classList.add("dark");
     </script>
-    <style>
-      .blog-bg {
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        background:
-          radial-gradient(circle at 15% 15%, rgba(99,102,241,0.08), transparent 30%),
-          radial-gradient(circle at 85% 85%, rgba(236,72,153,0.06), transparent 30%);
-      }
-      .blog-card {
-        transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1), border-color 300ms ease, box-shadow 300ms ease;
-      }
-      .blog-card:hover {
-        transform: translateY(-6px);
-      }
-      .blog-card.dragging {
-        opacity: 0.45;
-        transform: scale(0.98);
-        border-style: dashed;
-        border-color: #6366f1 !important;
-      }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" />
+    <!-- theme.css must stay the LAST stylesheet: design system for round 5 -->
+    <link rel="stylesheet" href="theme.css" />
+    <!-- Tailwind utilities prebuilt from the same config (replaces the Play CDN). Keep last in <head>: same cascade as before. -->
+    <link rel="stylesheet" href="tailwind-pages.css" />
   </head>
-  <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-sans antialiased transition-colors duration-300">
+  <body class="pg-page">
     <!-- Navbar -->
-    <nav class="sticky top-0 z-50 bg-white/90 dark:bg-slate-950/90 dark:border-b dark:border-white/5 backdrop-blur-md shadow-sm">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-16">
-          <a href="index.html" class="text-2xl font-bold text-gray-900 dark:text-white tracking-tighter">
-            Kiet<span class="text-primary">nehi</span>.
-          </a>
-          <div class="flex items-center gap-2 sm:gap-4">
-            <a
-              href="index.html"
-              class="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg border border-slate-200 dark:border-white/10 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-primary hover:text-primary transition"
-              data-en="Portfolio"
-              data-vi="Portfolio"
-            >
-              <i class="fas fa-arrow-left"></i>
-              <span class="hidden sm:inline">Portfolio</span>
-            </a>
-            <a
-              href="certificates.html"
-              class="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg border border-slate-200 dark:border-white/10 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-primary hover:text-primary transition"
-              data-en="Certificates"
-              data-vi="Chứng chỉ"
-            >
-              <i class="fas fa-certificate"></i>
-              <span class="hidden sm:inline">Certificates</span>
-            </a>
-            <button
-              id="theme-toggle"
-              class="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition"
-              title="Toggle theme"
-            >
-              <i class="fas fa-moon dark:hidden"></i>
-              <i class="fas fa-sun hidden dark:inline"></i>
-            </button>
+    <nav class="pg-nav" id="navbar">
+      <div class="t-container pg-nav-inner">
+        <a href="index.html" class="ui-nav-logo" aria-label="Kietnehi, back to the portfolio">
+          <span class="ui-nav-logo-mark" aria-hidden="true"></span><span>Kietnehi</span>
+        </a>
+        <div class="ui-nav-links">
+          <div class="pg-nav-menu">
+            <a href="index.html" class="nav-link" data-en="Portfolio" data-vi="Trang chủ">Portfolio</a>
+            <a href="index.html#projects" class="nav-link" data-en="Projects" data-vi="Dự án">Projects</a>
+            <a href="certificates.html" class="nav-link" data-en="Certificates" data-vi="Chứng chỉ">Certificates</a>
+            <a href="blog.html" class="nav-link nav-link-active" aria-current="page" data-en="Blog" data-vi="Blog">Blog</a>
           </div>
+          <div class="pg-nav-actions">
+            <button id="theme-toggle" type="button" class="ui-nav-icon-btn" title="Toggle theme" aria-label="Toggle theme"><i class="fas fa-moon dark:hidden" aria-hidden="true"></i><i class="fas fa-sun hidden dark:inline" aria-hidden="true"></i></button>
+            <button type="button" class="ui-nav-icon-btn ui-nav-lang" data-pg-lang title="Change language" aria-label="Change language"><span class="pg-lang-text">VI</span></button>
+            <a href="#contact" class="t-btn t-btn--primary t-btn--sm ui-nav-cta" data-en="Contact" data-vi="Liên hệ">Contact</a>
+          </div>
+        </div>
+        <div class="ui-nav-mobile-ctrls">
+          <button id="theme-toggle-mobile" type="button" class="ui-nav-icon-btn" aria-label="Toggle theme"><i class="fas fa-moon dark:hidden" aria-hidden="true"></i><i class="fas fa-sun hidden dark:inline" aria-hidden="true"></i></button>
+          <button type="button" class="ui-nav-icon-btn ui-nav-lang" data-pg-lang aria-label="Change language"><span class="pg-lang-text">VI</span></button>
+          <button id="mobile-menu-btn" type="button" class="ui-nav-icon-btn ui-nav-burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><i class="fas fa-bars text-base"></i></button>
+        </div>
+      </div>
+      <div class="ui-mobile-menu hidden" id="mobile-menu">
+        <div class="t-container ui-mm-panel">
+          <a href="index.html" class="ui-mm-link"><span data-en="Portfolio" data-vi="Trang chủ">Portfolio</span></a>
+          <a href="index.html#projects" class="ui-mm-link"><span data-en="Projects" data-vi="Dự án">Projects</span></a>
+          <a href="certificates.html" class="ui-mm-link"><span data-en="Certificates" data-vi="Chứng chỉ">Certificates</span></a>
+          <a href="blog.html" class="ui-mm-link is-active" aria-current="page"><span data-en="Blog" data-vi="Blog">Blog</span></a>
+          <a href="#contact" class="t-btn t-btn--primary ui-mm-cta"><span data-en="Contact" data-vi="Liên hệ">Contact</span></a>
         </div>
       </div>
     </nav>
 
     <!-- Main Content -->
-    <main class="py-12 sm:py-16 md:py-20 relative overflow-hidden min-h-[calc(100vh-4rem)]">
-      <div class="blog-bg" aria-hidden="true"></div>
-      
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <!-- Intro -->
-        <div class="text-center mb-10 sm:mb-12 md:mb-16">
-          <span class="section-kicker" data-en="Perspectives" data-vi="Góc chia sẻ">Perspectives</span>
-          <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold mt-4 text-slate-900 dark:text-white" data-en="Personal Blog" data-vi="Blog Cá Nhân">
-            Personal Blog
-          </h1>
-          <p class="text-slate-600 dark:text-slate-300 mt-4 text-sm sm:text-base max-w-3xl mx-auto leading-relaxed" 
-             data-en="A space where I document my technical journey, explain machine learning concepts, share rescue drone architecture, and write web application guides."
-             data-vi="Nơi mình ghi lại hành trình công nghệ, giải thích các khái niệm học máy, chia sẻ kiến trúc drone cứu hộ và hướng dẫn lập trình ứng dụng web.">
-            A space where I document my technical journey, explain machine learning concepts, share rescue drone architecture, and write web application guides.
-          </p>
-        </div>
+    <main class="pg-main">
+      <div class="t-container">
+        <header class="pg-head">
+          <span class="t-kicker" data-en="Perspectives" data-vi="Góc chia sẻ">Perspectives</span>
+          <h1 data-en="Personal Blog" data-vi="Blog cá nhân">Personal Blog</h1>
+          <p data-en="A space where I document my technical journey, explain machine learning concepts, share rescue drone architecture, and write web application guides."
+             data-vi="Nơi mình ghi lại hành trình công nghệ, giải thích các khái niệm học máy, chia sẻ kiến trúc drone cứu hộ và hướng dẫn lập trình ứng dụng web.">A space where I document my technical journey, explain machine learning concepts, share rescue drone architecture, and write web application guides.</p>
+        </header>
 
-        <!-- Search & Filter Controls -->
-        <div class="max-w-6xl mx-auto mb-10 sm:mb-12 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-          <!-- Left side: Search & Categories -->
-          <div class="flex flex-col md:flex-row items-center gap-4 flex-1">
-            <!-- Search input -->
-            <div class="relative w-full md:w-72">
-              <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
-                <i class="fas fa-search"></i>
-              </span>
-              <input 
-                id="blog-search" 
-                type="text" 
-                placeholder="Search articles..." 
-                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md outline-none focus:border-primary dark:focus:border-primary transition text-sm"
-              />
-            </div>
-            
-            <!-- Category filters -->
-            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
-              <button class="filter-btn px-4 py-2.5 rounded-xl text-xs font-semibold bg-primary text-white transition" data-cat="all">All</button>
-              <button class="filter-btn px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/70 dark:bg-slate-900/70 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-primary transition" data-cat="ai-ml">AI & ML</button>
-              <button class="filter-btn px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/70 dark:bg-slate-900/70 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-primary transition" data-cat="cv">Computer Vision</button>
-              <button class="filter-btn px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/70 dark:bg-slate-900/70 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-primary transition" data-cat="web">Web Dev</button>
-              <button class="filter-btn px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/70 dark:bg-slate-900/70 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-primary transition" data-cat="academic">Academic</button>
+        <!-- Search, filters, sort, page size -->
+        <div class="pg-toolbar">
+          <div class="pg-toolbar-left">
+            <label class="pg-search">
+              <span class="sr-only" data-en="Search articles" data-vi="Tìm bài viết">Search articles</span>
+              <i class="fas fa-magnifying-glass pg-search-icon" aria-hidden="true"></i>
+              <input id="blog-search" type="search" placeholder="Search articles..." data-en-placeholder="Search articles..." data-vi-placeholder="Tìm bài viết..." autocomplete="off" />
+            </label>
+            <div class="pg-chips" role="group" aria-label="Filter by category">
+              <button type="button" class="filter-btn pg-chip is-active" data-cat="all" aria-pressed="true" data-en="All" data-vi="Tất cả">All</button>
+              <button type="button" class="filter-btn pg-chip" data-cat="ai-ml" aria-pressed="false" data-en="AI & ML" data-vi="AI & ML">AI & ML</button>
+              <button type="button" class="filter-btn pg-chip" data-cat="cv" aria-pressed="false" data-en="Computer Vision" data-vi="Thị giác máy tính">Computer Vision</button>
+              <button type="button" class="filter-btn pg-chip" data-cat="web" aria-pressed="false" data-en="Web Dev" data-vi="Web">Web Dev</button>
+              <button type="button" class="filter-btn pg-chip" data-cat="academic" aria-pressed="false" data-en="Academic" data-vi="Học thuật">Academic</button>
             </div>
           </div>
-
-          <!-- Right side: View controls (Sorting & Items per page) -->
-          <div class="flex items-center gap-4 self-end lg:self-auto w-full lg:w-auto justify-between sm:justify-end">
-            <!-- Sort controls -->
-            <div class="flex items-center gap-2">
-              <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold" data-en="Sort by:" data-vi="Sắp xếp:">Sort by:</span>
-              <select 
-                id="blog-sort" 
-                class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-slate-900/70 text-slate-700 dark:text-slate-300 text-xs font-semibold focus:border-primary dark:focus:border-primary outline-none transition cursor-pointer"
-              >
+          <div class="pg-toolbar-right">
+            <label class="pg-field">
+              <span data-en="Sort by" data-vi="Sắp xếp">Sort by</span>
+              <select id="blog-sort" class="pg-select">
                 <option value="priority" data-en="Featured" data-vi="Nổi bật">Featured</option>
                 <option value="newest" data-en="Newest" data-vi="Mới nhất">Newest</option>
                 <option value="oldest" data-en="Oldest" data-vi="Cũ nhất">Oldest</option>
               </select>
-            </div>
-
-            <!-- Page size selector -->
-            <div class="flex items-center gap-2">
-              <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold" data-en="Per page:" data-vi="Hiển thị:">Per page:</span>
-              <select 
-                id="per-page-select" 
-                class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-slate-900/70 text-slate-700 dark:text-slate-300 text-xs font-semibold focus:border-primary dark:focus:border-primary outline-none transition cursor-pointer"
-              >
-                <option value="3">3</option>
-                <option value="6">6</option>
+            </label>
+            <label class="pg-field">
+              <span data-en="Per page" data-vi="Hiển thị">Per page</span>
+              <select id="per-page-select" class="pg-select">
+                <option value="6" selected>6</option>
                 <option value="9">9</option>
+                <option value="12">12</option>
                 <option value="all" data-en="All" data-vi="Tất cả">All</option>
               </select>
-            </div>
+            </label>
           </div>
         </div>
 
         <!-- Blog Grid -->
-        <div id="blog-grid" class="flex flex-wrap justify-center gap-8 max-w-6xl mx-auto">
-          <!-- Article 1 Wrapper -->
-          <div class="blog-card relative group w-full sm:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.5rem)] max-w-sm flex flex-col" data-category="ai-ml" data-page="1" data-date="2026-07-08">
-            <!-- Ambient background glow (violet/purple) -->
-            <div class="absolute -inset-1 rounded-3xl bg-gradient-to-r from-primary to-accent opacity-15 blur-xl group-hover:opacity-30 transition duration-1000 group-hover:duration-200"></div>
-            
-            <!-- The Card itself -->
-            <a href="blog-smartgov.html" class="relative flex flex-col w-full rounded-t-2xl border-t border-x border-slate-200/50 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl overflow-hidden hover:border-primary transition-all duration-300 text-left">
-              <div class="relative aspect-[16/10] bg-slate-50/80 dark:bg-slate-950/60 border-b border-slate-100 dark:border-white/5 overflow-hidden flex-shrink-0">
-                <!-- Radial Glow Background -->
-                <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.08),transparent_60%)] dark:bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.18),transparent_60%)] group-hover:scale-110 transition-transform duration-700"></div>
-                <!-- Glowing Aura Circle Behind Logo -->
-                <div class="absolute w-28 h-28 bg-indigo-500/5 dark:bg-primary/20 rounded-full blur-2xl group-hover:bg-indigo-500/10 dark:group-hover:bg-primary/30 transition duration-500 left-1/2 -translate-x-1/2 mt-8"></div>
-                <!-- Corner Tech Tag -->
-                <div class="absolute top-3 left-3 z-20">
-                  <span class="px-2 py-0.5 rounded-md text-[9px] font-semibold font-mono bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-600 dark:text-indigo-400 backdrop-blur-md uppercase tracking-wider shadow-sm">FEATURED MVP</span>
+        <div id="blog-grid">
+          <div class="blog-card" data-category="ai-ml" data-page="1" data-date="2026-07-08">
+            <a href="blog-smartgov.html" class="pg-card">
+                <div class="pg-media pg-media--logo">
+                  <span class="pg-media-plate"><img src="images_blogs/SmartGov/SmartGov_Logo.webp" alt="SmartGov Copilot logo" loading="lazy" /></span>
                 </div>
-
-                <!-- Logo Image -->
-                <div class="absolute inset-0 z-10 flex items-center justify-center p-4 pt-8">
-                  <img src="images_blogs/SmartGov/SmartGov_Logo.png" alt="SmartGov Copilot Logo" class="max-w-full max-h-full object-contain transform group-hover:scale-[1.05] transition-transform duration-500" />
-                </div>
-              </div>
-              <div class="p-6 flex flex-col justify-between flex-1 bg-white/30 dark:bg-slate-900/30">
-                <div class="space-y-3">
-                  <div class="flex items-center justify-between text-[10px] sm:text-[11px]">
-                    <span class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800/40 text-slate-600 dark:text-slate-300 font-semibold border border-slate-200/40 dark:border-white/5"><i class="far fa-calendar-alt text-indigo-500"></i> July 8, 2026</span>
-                    <span class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800/40 text-slate-600 dark:text-slate-300 font-semibold border border-slate-200/40 dark:border-white/5"><i class="far fa-clock text-pink-500"></i> 5 min read</span>
+                <div class="pg-card-body">
+                  <div class="pg-card-meta">
+                    <span class="pg-badge" data-en="Featured MVP" data-vi="MVP nổi bật">Featured MVP</span>
+                    <span data-en="July 8, 2026" data-vi="8 tháng 7, 2026">July 8, 2026</span>
+                    <span data-en="5 min read" data-vi="5 phút đọc">5 min read</span>
                   </div>
-                  <h3 class="text-lg font-bold text-slate-900 dark:text-white leading-snug group-hover:text-primary transition-colors duration-300">Building SmartGov Copilot: A Multimodal AI Assistant for Public Services</h3>
-                  <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400 line-clamp-3">
-                    Explore the development of a multimodal AI assistant automating public service forms, voice consultations, and document OCR. Discover challenges during the HackAIthon 2026.
-                  </p>
+                  <h3>Building SmartGov Copilot: A Multimodal AI Assistant for Public Services</h3>
+                  <p class="pg-card-desc">Explore the development of a multimodal AI assistant automating public service forms, voice consultations, and document OCR. Discover challenges during the HackAIthon 2026.</p>
+                  <div class="pg-card-foot">
+                    <span class="pg-tag">AI Agents</span>
+                    <span class="pg-read"><span data-en="Read article" data-vi="Đọc bài">Read article</span> <span aria-hidden="true">&rarr;</span></span>
+                  </div>
                 </div>
-                <div class="pt-4 border-t border-slate-200/40 dark:border-white/5 mt-4 flex items-center justify-between">
-                  <span class="px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 font-bold text-[9px]">AI Agents</span>
-                  <span class="text-primary font-bold text-xs flex items-center gap-1 transition">
-                    Read Article <i class="fas fa-arrow-right text-[10px] transform group-hover:translate-x-1 transition-transform duration-300"></i>
-                  </span>
-                </div>
-              </div>
             </a>
-
-            <!-- Page assignment control (Outside the link, at the bottom of the card) -->
-            <div class="w-full bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl border-b border-x border-t border-slate-200/50 dark:border-white/10 rounded-b-2xl px-6 py-2.5 flex items-center justify-between z-30 text-left">
-              <div class="flex items-center gap-2.5">
-                <div class="drag-handle cursor-grab active:cursor-grabbing text-slate-400 dark:text-slate-500 hover:text-primary dark:hover:text-primary transition py-1 px-0.5 select-none touch-none" title="Drag to reorder">
-                  <i class="fas fa-grip-vertical text-xs"></i>
-                </div>
-                <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold" data-en="Assign to page:" data-vi="Chuyển sang trang:">Assign to page:</span>
-              </div>
-              <input 
-                type="number" 
-                min="1" 
-                class="card-page-input w-16 px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-300 text-xs font-semibold focus:border-primary dark:focus:border-primary outline-none text-center transition"
-                title="Enter page number"
-              />
+            <!-- Owner-only page assignment control: removed on load unless the URL has ?edit=1 -->
+            <div class="card-admin">
+              <span class="inline-flex items-center gap-2">
+                <span class="drag-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>
+                <span data-en="Assign to page:" data-vi="Chuyển sang trang:">Assign to page:</span>
+              </span>
+              <input type="number" min="1" class="card-page-input" title="Enter page number" />
             </div>
           </div>
-          <!-- Article 2 Wrapper (Scholarship Comeback) -->
-          <div class="blog-card relative group w-full sm:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.5rem)] max-w-sm flex flex-col" data-category="academic" data-page="1" data-date="2026-07-08">
-            <!-- Ambient background glow (violet/purple) -->
-            <div class="absolute -inset-1 rounded-3xl bg-gradient-to-r from-primary to-accent opacity-15 blur-xl group-hover:opacity-30 transition duration-1000 group-hover:duration-200"></div>
-            
-            <!-- The Card itself -->
-            <a href="blog-scholarship.html" class="relative flex flex-col w-full rounded-t-2xl border-t border-x border-slate-200/50 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl overflow-hidden hover:border-primary transition-all duration-300 text-left">
-              <div class="relative aspect-[16/10] bg-slate-50/80 dark:bg-slate-950/60 border-b border-slate-100 dark:border-white/5 overflow-hidden flex-shrink-0">
-                <!-- Radial Glow Background -->
-                <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(236,72,153,0.08),transparent_60%)] dark:bg-[radial-gradient(circle_at_center,rgba(236,72,153,0.18),transparent_60%)] group-hover:scale-110 transition-transform duration-700"></div>
-                <!-- Glowing Aura Circle Behind Logo -->
-                <div class="absolute w-28 h-28 bg-pink-500/5 dark:bg-accent/20 rounded-full blur-2xl group-hover:bg-pink-500/10 dark:group-hover:bg-accent/30 transition duration-500 left-1/2 -translate-x-1/2 mt-8"></div>
-                <!-- Corner Tech Tag -->
-                <div class="absolute top-3 left-3 z-20">
-                  <span class="px-2 py-0.5 rounded-md text-[9px] font-semibold font-mono bg-pink-50 dark:bg-pink-500/10 border border-pink-100 dark:border-pink-500/20 text-pink-600 dark:text-pink-400 backdrop-blur-md uppercase tracking-wider shadow-sm">Featured Post</span>
+          <div class="blog-card" data-category="academic" data-page="1" data-date="2026-07-08">
+            <a href="blog-scholarship.html" class="pg-card">
+                <div class="pg-media pg-media--logo">
+                  <span class="pg-media-plate"><img src="images_blogs/scholar_in_university/scholarship.png" alt="Scholarships illustration" loading="lazy" /></span>
                 </div>
-
-                <!-- Logo Image -->
-                <div class="absolute inset-0 z-10 flex items-center justify-center p-4 pt-8">
-                  <img src="images_blogs/scholar_in_university/scholarship.png" alt="Scholarship Logo" class="max-w-full max-h-full object-contain transform group-hover:scale-[1.05] transition-transform duration-500" />
-                </div>
-              </div>
-              <div class="p-6 flex flex-col justify-between flex-1 bg-white/30 dark:bg-slate-900/30">
-                <div class="space-y-3">
-                  <div class="flex items-center justify-between text-[10px] sm:text-[11px]">
-                    <span class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800/40 text-slate-600 dark:text-slate-300 font-semibold border border-slate-200/40 dark:border-white/5"><i class="far fa-calendar-alt text-indigo-500"></i> July 8, 2026</span>
-                    <span class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800/40 text-slate-600 dark:text-slate-300 font-semibold border border-slate-200/40 dark:border-white/5"><i class="far fa-clock text-pink-500"></i> 6 min read</span>
+                <div class="pg-card-body">
+                  <div class="pg-card-meta">
+                    <span class="pg-badge" data-en="Featured Post" data-vi="Bài nổi bật">Featured Post</span>
+                    <span data-en="July 8, 2026" data-vi="8 tháng 7, 2026">July 8, 2026</span>
+                    <span data-en="6 min read" data-vi="6 phút đọc">6 min read</span>
                   </div>
-                  <h3 class="text-lg font-bold text-slate-900 dark:text-white leading-snug group-hover:text-primary transition-colors duration-300">A Remarkable Academic Comeback: From Slacking to 6 Consecutive Scholarships</h3>
-                  <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400 line-clamp-3">
-                    Discover the story of overcoming academic challenges, pivoting from a 1.26 GPA (Weak standing) to achieving six consecutive encouragement scholarships at Saigon University.
-                  </p>
+                  <h3>A Remarkable Academic Comeback: From Slacking to 6 Consecutive Scholarships</h3>
+                  <p class="pg-card-desc">Discover the story of overcoming academic challenges, pivoting from a 1.26 GPA (Weak standing) to achieving six consecutive encouragement scholarships at Saigon University.</p>
+                  <div class="pg-card-foot">
+                    <span class="pg-tag">Academic</span>
+                    <span class="pg-read"><span data-en="Read article" data-vi="Đọc bài">Read article</span> <span aria-hidden="true">&rarr;</span></span>
+                  </div>
                 </div>
-                <div class="pt-4 border-t border-slate-200/40 dark:border-white/5 mt-4 flex items-center justify-between">
-                  <span class="px-2 py-0.5 rounded bg-pink-50 dark:bg-pink-900/20 text-pink-600 dark:text-pink-400 font-bold text-[9px]">Academic</span>
-                  <span class="text-primary font-bold text-xs flex items-center gap-1 transition">
-                    Read Article <i class="fas fa-arrow-right text-[10px] transform group-hover:translate-x-1 transition-transform duration-300"></i>
-                  </span>
-                </div>
-              </div>
             </a>
-
-            <!-- Page assignment control (Outside the link, at the bottom of the card) -->
-            <div class="w-full bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl border-b border-x border-t border-slate-200/50 dark:border-white/10 rounded-b-2xl px-6 py-2.5 flex items-center justify-between z-30 text-left">
-              <div class="flex items-center gap-2.5">
-                <div class="drag-handle cursor-grab active:cursor-grabbing text-slate-400 dark:text-slate-500 hover:text-primary dark:hover:text-primary transition py-1 px-0.5 select-none touch-none" title="Drag to reorder">
-                  <i class="fas fa-grip-vertical text-xs"></i>
-                </div>
-                <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold" data-en="Assign to page:" data-vi="Chuyển sang trang:">Assign to page:</span>
-              </div>
-              <input 
-                type="number" 
-                min="1" 
-                class="card-page-input w-16 px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-300 text-xs font-semibold focus:border-primary dark:focus:border-primary outline-none text-center transition"
-                title="Enter page number"
-              />
+            <!-- Owner-only page assignment control: removed on load unless the URL has ?edit=1 -->
+            <div class="card-admin">
+              <span class="inline-flex items-center gap-2">
+                <span class="drag-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>
+                <span data-en="Assign to page:" data-vi="Chuyển sang trang:">Assign to page:</span>
+              </span>
+              <input type="number" min="1" class="card-page-input" title="Enter page number" />
             </div>
           </div>
-          <!-- Article 3 Wrapper (FoodFast Drone Delivery) -->
-          <div class="blog-card relative group w-full sm:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.5rem)] max-w-sm flex flex-col" data-category="web" data-page="1" data-date="2026-07-09">
-            <!-- Ambient background glow (violet/purple) -->
-            <div class="absolute -inset-1 rounded-3xl bg-gradient-to-r from-primary to-accent opacity-15 blur-xl group-hover:opacity-30 transition duration-1000 group-hover:duration-200"></div>
-            
-            <!-- The Card itself -->
-            <a href="blog-foodfast.html" class="relative flex flex-col w-full rounded-t-2xl border-t border-x border-slate-200/50 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl overflow-hidden hover:border-primary transition-all duration-300 text-left">
-              <div class="relative aspect-[16/10] bg-slate-50/80 dark:bg-slate-950/60 border-b border-slate-100 dark:border-white/5 overflow-hidden flex-shrink-0">
-                <!-- Radial Glow Background -->
-                <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.08),transparent_60%)] dark:bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.18),transparent_60%)] group-hover:scale-110 transition-transform duration-700"></div>
-                <!-- Glowing Aura Circle Behind Logo -->
-                <div class="absolute w-28 h-28 bg-indigo-500/5 dark:bg-primary/20 rounded-full blur-2xl group-hover:bg-indigo-500/10 dark:group-hover:bg-primary/30 transition duration-500 left-1/2 -translate-x-1/2 mt-8"></div>
-                <!-- Corner Tech Tag -->
-                <div class="absolute top-3 left-3 z-20">
-                  <span class="px-2 py-0.5 rounded-md text-[9px] font-semibold font-mono bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-600 dark:text-indigo-400 backdrop-blur-md uppercase tracking-wider shadow-sm">PRODUCTION DEVOPS</span>
+          <div class="blog-card" data-category="web" data-page="1" data-date="2026-07-09">
+            <a href="blog-foodfast.html" class="pg-card">
+                <div class="pg-media">
+                  <img src="images/foodfast.jpg" alt="FoodFast drone delivery and CI/CD illustration" loading="lazy" />
                 </div>
-
-                <!-- Logo Image -->
-                <div class="absolute inset-0 z-10 flex items-center justify-center p-4 pt-8">
-                  <img src="images_blogs/foodfast/foodfast.jpg" alt="FoodFast Logo" class="max-w-full max-h-full object-contain rounded-lg transform group-hover:scale-[1.05] transition-transform duration-500" />
-                </div>
-              </div>
-              <div class="p-6 flex flex-col justify-between flex-1 bg-white/30 dark:bg-slate-900/30">
-                <div class="space-y-3">
-                  <div class="flex items-center justify-between text-[10px] sm:text-[11px]">
-                    <span class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800/40 text-slate-600 dark:text-slate-300 font-semibold border border-slate-200/40 dark:border-white/5"><i class="far fa-calendar-alt text-indigo-500"></i> July 9, 2026</span>
-                    <span class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800/40 text-slate-600 dark:text-slate-300 font-semibold border border-slate-200/40 dark:border-white/5"><i class="far fa-clock text-pink-500"></i> 8 min read</span>
+                <div class="pg-card-body">
+                  <div class="pg-card-meta">
+                    <span class="pg-badge" data-en="Production DevOps" data-vi="DevOps thực chiến">Production DevOps</span>
+                    <span data-en="July 9, 2026" data-vi="9 tháng 7, 2026">July 9, 2026</span>
+                    <span data-en="8 min read" data-vi="8 phút đọc">8 min read</span>
                   </div>
-                  <h3 class="text-lg font-bold text-slate-900 dark:text-white leading-snug group-hover:text-primary transition-colors duration-300">FoodFast Drone Delivery: Production-Grade DevOps & Orchestration</h3>
-                  <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400 line-clamp-3">
-                    Explore FoodFast, an automated drone delivery system packaged in Docker, deployed via multi-platform CI/CD (AWS EKS, Vercel, Railway), monitored with Prometheus/Grafana, and auto-scaled on Kubernetes.
-                  </p>
+                  <h3>FoodFast Drone Delivery: Production-Grade DevOps & Orchestration</h3>
+                  <p class="pg-card-desc">Explore FoodFast, an automated drone delivery system packaged in Docker, deployed via multi-platform CI/CD (AWS EKS, Vercel, Railway), monitored with Prometheus/Grafana, and auto-scaled on Kubernetes.</p>
+                  <div class="pg-card-foot">
+                    <span class="pg-tag">DevOps & Cloud</span>
+                    <span class="pg-read"><span data-en="Read article" data-vi="Đọc bài">Read article</span> <span aria-hidden="true">&rarr;</span></span>
+                  </div>
                 </div>
-                <div class="pt-4 border-t border-slate-200/40 dark:border-white/5 mt-4 flex items-center justify-between">
-                  <span class="px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 font-bold text-[9px]">DevOps & Cloud</span>
-                  <span class="text-primary font-bold text-xs flex items-center gap-1 transition">
-                    Read Article <i class="fas fa-arrow-right text-[10px] transform group-hover:translate-x-1 transition-transform duration-300"></i>
-                  </span>
-                </div>
-              </div>
             </a>
-
-            <!-- Page assignment control (Outside the link, at the bottom of the card) -->
-            <div class="w-full bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl border-b border-x border-t border-slate-200/50 dark:border-white/10 rounded-b-2xl px-6 py-2.5 flex items-center justify-between z-30 text-left">
-              <div class="flex items-center gap-2.5">
-                <div class="drag-handle cursor-grab active:cursor-grabbing text-slate-400 dark:text-slate-500 hover:text-primary dark:hover:text-primary transition py-1 px-0.5 select-none touch-none" title="Drag to reorder">
-                  <i class="fas fa-grip-vertical text-xs"></i>
-                </div>
-                <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold" data-en="Assign to page:" data-vi="Chuyển sang trang:">Assign to page:</span>
-              </div>
-              <input 
-                type="number" 
-                min="1" 
-                class="card-page-input w-16 px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-300 text-xs font-semibold focus:border-primary dark:focus:border-primary outline-none text-center transition"
-                title="Enter page number"
-              />
+            <!-- Owner-only page assignment control: removed on load unless the URL has ?edit=1 -->
+            <div class="card-admin">
+              <span class="inline-flex items-center gap-2">
+                <span class="drag-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>
+                <span data-en="Assign to page:" data-vi="Chuyển sang trang:">Assign to page:</span>
+              </span>
+              <input type="number" min="1" class="card-page-input" title="Enter page number" />
             </div>
           </div>
-
-          <!-- Article 4 Wrapper (Software Testing) -->
-          <div class="blog-card relative group w-full sm:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.5rem)] max-w-sm flex flex-col" data-category="academic" data-page="2" data-date="2026-07-09">
-            <!-- Ambient background glow (violet/purple) -->
-            <div class="absolute -inset-1 rounded-3xl bg-gradient-to-r from-primary to-accent opacity-15 blur-xl group-hover:opacity-30 transition duration-1000 group-hover:duration-200"></div>
-            
-            <!-- The Card itself -->
-            <a href="blog-testing.html" class="relative flex flex-col w-full rounded-t-2xl border-t border-x border-slate-200/50 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl overflow-hidden hover:border-primary transition-all duration-300 text-left">
-              <div class="relative aspect-[16/10] bg-slate-50/80 dark:bg-slate-950/60 border-b border-slate-100 dark:border-white/5 overflow-hidden flex-shrink-0">
-                <!-- Radial Glow Background -->
-                <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(236,72,153,0.08),transparent_60%)] dark:bg-[radial-gradient(circle_at_center,rgba(236,72,153,0.18),transparent_60%)] group-hover:scale-110 transition-transform duration-700"></div>
-                <!-- Glowing Aura Circle Behind Logo -->
-                <div class="absolute w-28 h-28 bg-pink-500/5 dark:bg-accent/20 rounded-full blur-2xl group-hover:bg-pink-500/10 dark:group-hover:bg-accent/30 transition duration-500 left-1/2 -translate-x-1/2 mt-8"></div>
-                <!-- Corner Tech Tag -->
-                <div class="absolute top-3 left-3 z-20">
-                  <span class="px-2 py-0.5 rounded-md text-[9px] font-semibold font-mono bg-pink-50 dark:bg-pink-500/10 border border-pink-100 dark:border-pink-500/20 text-pink-600 dark:text-pink-400 backdrop-blur-md uppercase tracking-wider shadow-sm">Academic Testing</span>
+          <div class="blog-card" data-category="academic" data-page="2" data-date="2026-07-09">
+            <a href="blog-testing.html" class="pg-card">
+                <div class="pg-media">
+                  <img src="images_blogs/software_testing/thumbnail.jpg" alt="Software Testing cover" loading="lazy" />
                 </div>
-
-                <!-- Logo Image -->
-                <div class="absolute inset-0 z-10 flex items-center justify-center p-4 pt-8">
-                  <img src="images_blogs/software_testing/thumbnail.jpg" alt="Software Testing Logo" class="max-w-full max-h-full object-contain rounded-lg transform group-hover:scale-[1.05] transition-transform duration-500" />
-                </div>
-              </div>
-              <div class="p-6 flex flex-col justify-between flex-1 bg-white/30 dark:bg-slate-900/30">
-                <div class="space-y-3">
-                  <div class="flex items-center justify-between text-[10px] sm:text-[11px]">
-                    <span class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800/40 text-slate-600 dark:text-slate-300 font-semibold border border-slate-200/40 dark:border-white/5"><i class="far fa-calendar-alt text-indigo-500"></i> July 9, 2026</span>
-                    <span class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800/40 text-slate-600 dark:text-slate-300 font-semibold border border-slate-200/40 dark:border-white/5"><i class="far fa-clock text-pink-500"></i> 10 min read</span>
+                <div class="pg-card-body">
+                  <div class="pg-card-meta">
+                    <span class="pg-badge" data-en="Academic Testing" data-vi="Kiểm thử học thuật">Academic Testing</span>
+                    <span data-en="July 9, 2026" data-vi="9 tháng 7, 2026">July 9, 2026</span>
+                    <span data-en="10 min read" data-vi="10 phút đọc">10 min read</span>
                   </div>
-                  <h3 class="text-lg font-bold text-slate-900 dark:text-white leading-snug group-hover:text-primary transition-colors duration-300">Comprehensive Software Testing Suite: Quality Assurance & CI/CD for a MERN eCommerce Platform</h3>
-                  <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400 line-clamp-3">
-                    Explore the implementation of a production-grade testing suite (Unit, Integration, API, Component) and automated CI/CD pipeline with GitHub Actions, Docker, and Prometheus/Grafana monitoring for a MERN Stack web app.
-                  </p>
+                  <h3>Comprehensive Software Testing Suite: Quality Assurance & CI/CD for a MERN eCommerce Platform</h3>
+                  <p class="pg-card-desc">Explore the implementation of a production-grade testing suite (Unit, Integration, API, Component) and automated CI/CD pipeline with GitHub Actions, Docker, and Prometheus/Grafana monitoring for a MERN Stack web app.</p>
+                  <div class="pg-card-foot">
+                    <span class="pg-tag">Academic</span>
+                    <span class="pg-read"><span data-en="Read article" data-vi="Đọc bài">Read article</span> <span aria-hidden="true">&rarr;</span></span>
+                  </div>
                 </div>
-                <div class="pt-4 border-t border-slate-200/40 dark:border-white/5 mt-4 flex items-center justify-between">
-                  <span class="px-2 py-0.5 rounded bg-pink-50 dark:bg-pink-900/20 text-pink-600 dark:text-pink-400 font-bold text-[9px]">Academic</span>
-                  <span class="text-primary font-bold text-xs flex items-center gap-1 transition">
-                    Read Article <i class="fas fa-arrow-right text-[10px] transform group-hover:translate-x-1 transition-transform duration-300"></i>
-                  </span>
-                </div>
-              </div>
             </a>
-
-            <!-- Page assignment control (Outside the link, at the bottom of the card) -->
-            <div class="w-full bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl border-b border-x border-t border-slate-200/50 dark:border-white/10 rounded-b-2xl px-6 py-2.5 flex items-center justify-between z-30 text-left">
-              <div class="flex items-center gap-2.5">
-                <div class="drag-handle cursor-grab active:cursor-grabbing text-slate-400 dark:text-slate-500 hover:text-primary dark:hover:text-primary transition py-1 px-0.5" title="Drag to reorder">
-                  <i class="fas fa-grip-vertical text-xs"></i>
-                </div>
-                <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold" data-en="Assign to page:" data-vi="Chuyển sang trang:">Assign to page:</span>
-              </div>
-              <input 
-                type="number" 
-                min="1" 
-                class="card-page-input w-16 px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-300 text-xs font-semibold focus:border-primary dark:focus:border-primary outline-none text-center transition"
-                title="Enter page number"
-              />
+            <!-- Owner-only page assignment control: removed on load unless the URL has ?edit=1 -->
+            <div class="card-admin">
+              <span class="inline-flex items-center gap-2">
+                <span class="drag-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>
+                <span data-en="Assign to page:" data-vi="Chuyển sang trang:">Assign to page:</span>
+              </span>
+              <input type="number" min="1" class="card-page-input" title="Enter page number" />
             </div>
           </div>
+          <p id="blog-empty" class="pg-empty" hidden data-en="No articles match your search." data-vi="Không có bài viết phù hợp.">No articles match your search.</p>
         </div>
 
         <!-- Pagination Controls -->
-        <div class="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <button
-            id="prev-page"
-            type="button"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 font-semibold hover:border-primary hover:text-primary transition disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            <i class="fas fa-arrow-left text-xs"></i>
-            Previous
+        <nav class="pg-pager" id="blog-pager" aria-label="Pagination">
+          <button id="prev-page" type="button" class="pg-pager-arrow" aria-label="Previous page">
+            <i class="fas fa-arrow-left text-xs"></i><span data-en="Previous" data-vi="Trước">Previous</span>
           </button>
-
-          <div id="page-numbers" class="flex items-center gap-2"></div>
-
-          <button
-            id="next-page"
-            type="button"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 font-semibold hover:border-primary hover:text-primary transition disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            Next
-            <i class="fas fa-arrow-right text-xs"></i>
+          <div id="page-numbers"></div>
+          <button id="next-page" type="button" class="pg-pager-arrow" aria-label="Next page">
+            <span data-en="Next" data-vi="Sau">Next</span><i class="fas fa-arrow-right text-xs"></i>
           </button>
-        </div>
+        </nav>
       </div>
     </main>
 
-    <!-- Contact Section -->
-    <section id="contact" class="relative py-16 sm:py-20 md:py-24 bg-white dark:bg-gray-900 overflow-hidden">
-      <div class="pointer-events-none absolute inset-0">
-        <div class="blob blob-1"></div>
-        <div class="blob blob-2"></div>
-        <div class="grid-overlay"></div>
-      </div>
-
-      <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div
-          class="reveal card-glow bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl rounded-2xl sm:rounded-3xl p-6 sm:p-8 md:p-12 border border-indigo-100 dark:border-gray-700 text-center shadow-[0_20px_60px_-25px_rgba(79,70,229,0.35)]"
-        >
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-indigo-100 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm font-semibold mb-4">
-            <span class="dot-ping"></span>
-            Available for collaboration
-          </div>
-
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white mb-3 sm:mb-4 tracking-tight">
-            Let’s build something <span class="text-gradient">awesome</span> ✨
+    <!-- Contact -->
+    <section id="contact" class="pg-contact">
+      <div class="t-container ct-grid">
+        <div class="ct-main">
+          <span class="t-kicker" data-en="Contact" data-vi="Liên hệ">Contact</span>
+          <h2 class="ct-title">
+            <span data-en="Let's build something" data-vi="Cùng nhau xây dựng">Let's build something</span>
+            <span class="ct-title-2" data-en="great together." data-vi="điều tuyệt vời.">great together.</span>
           </h2>
-
-          <p class="text-sm sm:text-base text-gray-600 dark:text-gray-300 mb-6 sm:mb-8 max-w-xl mx-auto px-2 leading-relaxed">
-            Bạn có cùng đam mê AI/ML hoặc muốn trao đổi về công nghệ? Nhắn mình một câu là mình phản hồi liền.
-          </p>
-
-          <div class="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4">
-            <a
-              href="mailto:truongquockiet1211@gmail.com"
-              class="btn-shine px-6 py-2.5 sm:px-8 sm:py-3 bg-gray-900 text-white rounded-lg sm:rounded-xl font-bold transition shadow-lg flex items-center justify-center gap-2 text-sm sm:text-base"
-            >
-              <i class="fas fa-envelope icon-pop"></i> Send Email
-            </a>
-
-            <a
-              href="https://www.linkedin.com/in/kiet-truong-63b302306/"
-              target="_blank"
-              class="px-6 py-2.5 sm:px-8 sm:py-3 bg-white/80 dark:bg-gray-700 text-gray-800 dark:text-white border border-gray-200 dark:border-gray-600 rounded-lg sm:rounded-xl font-bold hover:bg-white dark:hover:bg-gray-600 transition shadow-sm flex items-center justify-center gap-2 text-sm sm:text-base hover:-translate-y-0.5 hover:shadow-md"
-            >
-              <i class="fab fa-linkedin icon-pop text-blue-600"></i> LinkedIn
-            </a>
+          <p class="ct-desc" data-en="Do you share the same passion for AI/ML or want to discuss technology? Don't hesitate to reach out to me." data-vi="Bạn có cùng đam mê AI/ML hoặc muốn trao đổi về công nghệ? Nhắn mình một câu là mình phản hồi liền.">Do you share the same passion for AI/ML or want to discuss technology? Don't hesitate to reach out to me.</p>
+          <div class="ct-actions">
+            <a href="mailto:truongquockiet1211@gmail.com" class="t-btn t-btn--primary"><i class="fas fa-envelope" aria-hidden="true"></i><span data-en="Send Email" data-vi="Gửi Email">Send Email</span></a>
+            <a href="https://www.linkedin.com/in/kiet-truong-63b302306/" target="_blank" rel="noopener" class="t-btn t-btn--secondary"><i class="fab fa-linkedin-in" aria-hidden="true"></i><span data-en="Connect on LinkedIn" data-vi="Kết nối LinkedIn">Connect on LinkedIn</span></a>
           </div>
-
-          <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 text-gray-500 dark:text-gray-400">
-            <a
-              href="https://www.instagram.com/kitnehi_18/"
-              target="_blank"
-              class="group inline-flex items-center gap-2 hover:text-pink-600 dark:hover:text-pink-400 transition"
-            >
-              <span class="social-pill">
-                <i class="fab fa-instagram"></i>
-              </span>
-              <span class="link-underline">kitnehi_18</span>
-            </a>
-
-            <span class="hidden sm:inline text-gray-300 dark:text-gray-600">•</span>
-
-            <a
-              href="https://github.com/Kietnehi"
-              target="_blank"
-              class="group inline-flex items-center gap-2 hover:text-gray-900 dark:hover:text-white transition"
-            >
-              <span class="social-pill">
-                <i class="fab fa-github"></i>
-              </span>
-              <span class="link-underline">Kietnehi</span>
-            </a>
-          </div>
+          <p class="ct-status"><span class="t-dot t-dot--success" aria-hidden="true"></span><span data-en="Available for collaboration" data-vi="Sẵn sàng hợp tác">Available for collaboration</span></p>
+        </div>
+        <div class="ct-side">
+          <p class="ct-side-label t-meta" data-en="Or find me on" data-vi="Hoặc tìm tôi tại">Or find me on</p>
+          <ul class="ct-list">
+            <li class="ct-row">
+              <a href="mailto:truongquockiet1211@gmail.com" class="ct-link">
+                <i class="fas fa-envelope ct-icon" aria-hidden="true"></i>
+                <span class="ct-name">Email</span>
+                <span class="ct-handle">truongquockiet1211@gmail.com</span>
+              </a>
+              <button type="button" class="ui-copy-btn ct-copy" data-copy="truongquockiet1211@gmail.com" aria-label="Copy email address" title="Copy"><i class="far fa-copy" aria-hidden="true"></i></button>
+            </li>
+            <li class="ct-row">
+              <a href="https://github.com/Kietnehi" target="_blank" rel="noopener" class="ct-link">
+                <i class="fab fa-github ct-icon" aria-hidden="true"></i>
+                <span class="ct-name">GitHub</span>
+                <span class="ct-handle">@Kietnehi</span>
+                <i class="fas fa-arrow-up-right-from-square ct-ext" aria-hidden="true"></i>
+              </a>
+            </li>
+            <li class="ct-row">
+              <a href="https://www.linkedin.com/in/kiet-truong-63b302306/" target="_blank" rel="noopener" class="ct-link">
+                <i class="fab fa-linkedin-in ct-icon" aria-hidden="true"></i>
+                <span class="ct-name">LinkedIn</span>
+                <span class="ct-handle">Kiet Truong</span>
+                <i class="fas fa-arrow-up-right-from-square ct-ext" aria-hidden="true"></i>
+              </a>
+            </li>
+            <li class="ct-row">
+              <a href="https://www.instagram.com/kitnehi_18/" target="_blank" rel="noopener" class="ct-link">
+                <i class="fab fa-instagram ct-icon" aria-hidden="true"></i>
+                <span class="ct-name">Instagram</span>
+                <span class="ct-handle">@kitnehi_18</span>
+                <i class="fas fa-arrow-up-right-from-square ct-ext" aria-hidden="true"></i>
+              </a>
+            </li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <footer class="relative bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 pt-12 sm:pt-16 pb-6 sm:pb-8 overflow-hidden">
-      <div class="pointer-events-none absolute inset-0">
-        <div class="footer-glow"></div>
-      </div>
-
-      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="reveal flex flex-col md:flex-row justify-between items-center gap-6">
-          <div class="text-center md:text-left">
-            <span class="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-              Kiet<span class="text-primary">nehi</span><span class="text-gray-300 dark:text-gray-600">.</span>
-            </span>
-            <p class="text-gray-500 dark:text-gray-400 text-xs sm:text-sm mt-2">
-              IT Student @ Saigon University
-            </p>
+    <footer class="ui-footer">
+      <div class="t-container">
+        <div class="ui-footer-top">
+          <div class="ui-footer-brand">
+            <a href="index.html" class="ui-footer-logo" aria-label="Kietnehi, back to the portfolio"><span class="ui-nav-logo-mark" aria-hidden="true"></span><span>Kietnehi</span></a>
+            <p class="ui-footer-tagline" data-en="IT Student @ Saigon University · ML / Computer Vision · Full-stack" data-vi="Sinh viên CNTT @ Đại học Sài Gòn · ML / Computer Vision · Full-stack">IT Student @ Saigon University · ML / Computer Vision · Full-stack</p>
           </div>
-
-          <div class="flex space-x-4 sm:space-x-6">
-            <a
-              href="https://github.com/Kietnehi"
-              target="_blank"
-              class="icon-btn hover:shadow-[0_12px_30px_-18px_rgba(0,0,0,0.5)]"
-              aria-label="GitHub"
-            ><i class="fab fa-github"></i></a>
-
-            <a
-              href="https://www.linkedin.com/in/kiet-truong-63b302306/"
-              target="_blank"
-              class="icon-btn icon-btn-blue hover:shadow-[0_12px_30px_-18px_rgba(37,99,235,0.6)]"
-              aria-label="LinkedIn"
-            ><i class="fab fa-linkedin-in"></i></a>
-
-            <a
-              href="https://www.instagram.com/kitnehi_18/"
-              target="_blank"
-              class="icon-btn icon-btn-pink hover:shadow-[0_12px_30px_-18px_rgba(236,72,153,0.6)]"
-              aria-label="Instagram"
-            ><i class="fab fa-instagram"></i></a>
+          <nav class="ui-footer-nav" aria-label="Footer">
+            <a href="index.html" data-en="Portfolio" data-vi="Trang chủ">Portfolio</a>
+            <a href="index.html#projects" data-en="Projects" data-vi="Dự án">Projects</a>
+            <a href="certificates.html" data-en="Certificates" data-vi="Chứng chỉ">Certificates</a>
+            <a href="blog.html" aria-current="page" data-en="Blog" data-vi="Blog">Blog</a>
+            <a href="#contact" data-en="Contact" data-vi="Liên hệ">Contact</a>
+          </nav>
+        </div>
+        <div class="ui-footer-bottom">
+          <p>&copy; <span class="pg-year">2026</span> Phu Kiet (Kietnehi). <span data-en="All rights reserved." data-vi="Bảo lưu mọi quyền.">All rights reserved.</span></p>
+          <div class="ui-footer-meta">
+            <p><span data-en="Ho Chi Minh City, Vietnam" data-vi="TP. Hồ Chí Minh, Việt Nam">Ho Chi Minh City, Vietnam</span></p>
+            <div class="ui-footer-social">
+              <a href="https://github.com/Kietnehi" target="_blank" rel="noopener" class="ui-nav-icon-btn is-ghost" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+              <a href="https://www.linkedin.com/in/kiet-truong-63b302306/" target="_blank" rel="noopener" class="ui-nav-icon-btn is-ghost" aria-label="LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a>
+              <a href="https://www.instagram.com/kitnehi_18/" target="_blank" rel="noopener" class="ui-nav-icon-btn is-ghost" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+              <a href="mailto:truongquockiet1211@gmail.com" class="ui-nav-icon-btn is-ghost" aria-label="Email"><i class="fas fa-envelope" aria-hidden="true"></i></a>
+            </div>
           </div>
         </div>
-
-        <div class="mt-10 pt-8 border-t border-gray-200 dark:border-gray-800 text-center text-gray-400 dark:text-gray-500 text-sm">
-          <p>&copy; 2025 Phu Kiet (Kietnehi). All rights reserved.</p>
-        </div>
-
-        <!-- Scroll to top -->
-        <button
-          id="toTop"
-          class="to-top-btn"
-          aria-label="Back to top"
-          title="Back to top"
-        >
-          <i class="fas fa-arrow-up"></i>
-        </button>
       </div>
+      <button id="toTop" type="button" class="to-top-btn" aria-label="Back to top" title="Back to top"><i class="fas fa-arrow-up"></i></button>
     </footer>
 
     <!-- Scripts -->
@@ -571,6 +334,13 @@
         localStorage.setItem("theme", html.classList.contains("dark") ? "dark" : "light");
       });
 
+      // Owner tools ("Assign to page" + drag to reorder) only render with ?edit=1
+      const EDIT_MODE = new URLSearchParams(location.search).has("edit");
+      document.querySelectorAll(".card-admin").forEach(el => {
+        if (EDIT_MODE) el.closest(".blog-card").classList.add("has-admin");
+        else el.remove();
+      });
+
       // Filter & Search Logic
       const searchInput = document.getElementById("blog-search");
       const filterButtons = document.querySelectorAll(".filter-btn");
@@ -583,7 +353,7 @@
       
       // Load saved pagination config from localStorage
       const savedPerPage = localStorage.getItem("blog-per-page");
-      if (savedPerPage) {
+      if (savedPerPage && perPageSelect.querySelector(`option[value="${savedPerPage}"]`)) {
         perPageSelect.value = savedPerPage;
       }
       const savedSort = localStorage.getItem("blog-sort-select");
@@ -591,7 +361,7 @@
         sortSelect.value = savedSort;
       }
       
-      let cardsPerPage = perPageSelect.value === "all" ? 9999 : (parseInt(perPageSelect.value) || 3);
+      let cardsPerPage = perPageSelect.value === "all" ? 9999 : (parseInt(perPageSelect.value) || 6);
       let activeCategory = "all";
       let currentPage = 1;
       let totalPages = 1;
@@ -602,7 +372,7 @@
         // 1. Filter based on search query and category
         const filtered = Array.from(blogCards).filter(card => {
           const title = card.querySelector("h3").textContent.toLowerCase();
-          const desc = card.querySelector("p").textContent.toLowerCase();
+          const desc = card.querySelector(".pg-card-desc").textContent.toLowerCase();
           const category = card.dataset.category;
 
           const matchesSearch = title.includes(query) || desc.includes(query);
@@ -641,9 +411,9 @@
           const pageBtn = document.createElement("button");
           pageBtn.type = "button";
           pageBtn.textContent = i;
-          pageBtn.className = i === currentPage
-            ? "min-w-10 h-10 px-3 rounded-xl bg-primary text-white font-bold shadow-lg transition"
-            : "min-w-10 h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 hover:border-primary hover:text-primary transition";
+          pageBtn.className = i === currentPage ? "pg-page-btn is-active" : "pg-page-btn";
+          if (i === currentPage) pageBtn.setAttribute("aria-current", "page");
+          pageBtn.setAttribute("aria-label", "Page " + i);
 
           pageBtn.addEventListener("click", () => {
             currentPage = i;
@@ -655,6 +425,8 @@
 
         prevPageBtn.disabled = currentPage <= 1;
         nextPageBtn.disabled = currentPage >= computedTotalPages;
+        // a single page needs no pager
+        document.getElementById("blog-pager").hidden = computedTotalPages <= 1;
       }
 
       function filterBlogs() {
@@ -664,7 +436,7 @@
         blogCards.forEach(card => {
           card.style.display = "none";
           card.style.opacity = "0";
-          card.style.transform = "scale(0.95)";
+          card.style.transform = "translateY(6px)";
         });
 
         // Pack cards sequentially into pages of size cardsPerPage, in the order
@@ -702,15 +474,16 @@
         // Display items on the current page
         const currentPageItems = pagesMap[currentPage] || [];
         currentPageItems.forEach((card, index) => {
-          card.style.display = "flex";
+          card.style.display = "";
           // Micro-animation for visual polish
           setTimeout(() => {
             card.style.opacity = "1";
-            card.style.transform = "scale(1)";
+            card.style.transform = "none";
           }, 30 * index);
         });
 
         renderPaginationButtons(totalPages);
+        document.getElementById("blog-empty").hidden = visibleCards.length > 0;
       }
 
       searchInput.addEventListener("input", () => {
@@ -724,7 +497,7 @@
         if (val === "all") {
           cardsPerPage = 9999;
         } else {
-          cardsPerPage = parseInt(val) || 3;
+          cardsPerPage = parseInt(val) || 6;
         }
         currentPage = 1;
         filterBlogs();
@@ -736,18 +509,6 @@
         filterBlogs();
       });
 
-      const footerRevealObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("is-visible");
-            }
-          });
-        },
-        { threshold: 0.12 }
-      );
-
-      document.querySelectorAll(".reveal").forEach((el) => footerRevealObserver.observe(el));
 
       prevPageBtn.addEventListener("click", () => {
         if (currentPage > 1) {
@@ -765,11 +526,9 @@
 
       filterButtons.forEach(btn => {
         btn.addEventListener("click", () => {
-          filterButtons.forEach(b => b.classList.remove("bg-primary", "text-white"));
-          filterButtons.forEach(b => b.classList.add("bg-white/70", "dark:bg-slate-900/70", "text-slate-600", "dark:text-slate-300", "border", "border-slate-200", "dark:border-white/10"));
-          
-          btn.classList.add("bg-primary", "text-white");
-          btn.classList.remove("bg-white/70", "dark:bg-slate-900/70", "text-slate-600", "dark:text-slate-300", "border", "border-slate-200", "dark:border-white/10");
+          filterButtons.forEach(b => { b.classList.remove("is-active"); b.setAttribute("aria-pressed", "false"); });
+          btn.classList.add("is-active");
+          btn.setAttribute("aria-pressed", "true");
           
           activeCategory = btn.dataset.cat;
           currentPage = 1;
@@ -988,7 +747,7 @@
             
             // Create a placeholder card to preserve the grid slot space
             const placeholder = document.createElement("div");
-            placeholder.className = card.className + " opacity-0 pointer-events-none";
+            placeholder.className = "blog-card opacity-0 pointer-events-none";
             placeholder.style.width = rect.width + "px";
             placeholder.style.height = rect.height + "px";
             placeholder.id = "drag-placeholder";
@@ -1085,12 +844,7 @@
 
       filterBlogs();
 
-      const toTopButton = document.getElementById("toTop");
-      if (toTopButton) {
-        toTopButton.addEventListener("click", () => {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        });
-      }
     </script>
+    <script src="enhance-pages.js"></script>
   </body>
 </html>
