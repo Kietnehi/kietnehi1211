@@ -1,0 +1,56 @@
+/* brand.css: vector logo (traced from images/logo/logo_portfolios.png) and its SVG motion. Every page.
+   White parts follow the text colour; amber / orange are the logo's own colours (one step darker on light). */
+.kn-logo { display: block; width: auto; height: 1.5rem; overflow: visible; color: var(--t-text); }
+.kn-logo .kn-i { fill: currentColor; }
+.kn-logo .kn-a { fill: #f9aa3f; }
+.kn-logo .kn-o { fill: #f96c16; }
+html:not(.dark) .kn-logo .kn-a { fill: #f59e0b; }
+html:not(.dark) .kn-logo .kn-o { fill: #ea580c; }
+.ft .kn-logo, .ui-footer-logo .kn-logo { height: 1.375rem; }
+.pl-word .kn-logo { height: clamp(2.75rem, 7vw, 4rem); }
+.kn-logo :is(.kn-bar, .kn-arm, .kn-leg, .kn-swoosh, .kn-dot, .kn-word, .kn-sw) { transform-box: fill-box; }
+
+/* Intro: the mark assembles in ~0.6 s. Plays in the first-visit preloader, or once per session in the
+   sub-page navbar (html.kn-intro is set before first paint). */
+@media (prefers-reduced-motion: no-preference) {
+  .pl .kn-logo { --kn-d: 0.05s; }
+  html.kn-intro .ui-nav-logo .kn-logo { --kn-d: 0.12s; }
+  :is(.pl, html.kn-intro .ui-nav-logo) .kn-bar { transform-origin: 50% 100%; animation: kn-grow 0.2s var(--t-ease) var(--kn-d) both; }
+  :is(.pl, html.kn-intro .ui-nav-logo) .kn-arm { animation: kn-arm 0.22s var(--t-ease) calc(var(--kn-d) + 0.08s) both; }
+  :is(.pl, html.kn-intro .ui-nav-logo) .kn-leg { animation: kn-leg 0.22s var(--t-ease) calc(var(--kn-d) + 0.12s) both; }
+  :is(.pl, html.kn-intro .ui-nav-logo) .kn-swoosh { animation: kn-sweep 0.28s cubic-bezier(0.6, 0, 0.2, 1) calc(var(--kn-d) + 0.2s) both; }
+  :is(.pl, html.kn-intro .ui-nav-logo) .kn-dot { transform-origin: 50% 50%; animation: kn-pop 0.14s var(--t-ease) calc(var(--kn-d) + 0.44s) both; }
+  :is(.pl, html.kn-intro .ui-nav-logo) .kn-word { animation: kn-word 0.22s var(--t-ease) calc(var(--kn-d) + 0.42s) both; }
+}
+@keyframes kn-grow { from { transform: scaleY(0); } }
+@keyframes kn-arm { from { opacity: 0; transform: translate(48px, -48px); } }
+@keyframes kn-leg { from { opacity: 0; transform: translate(48px, 48px); } }
+@keyframes kn-sweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes kn-pop { from { opacity: 0; transform: scale(0.6); } }
+@keyframes kn-word { from { opacity: 0; transform: translateX(-40px); } }
+
+/* Hover / keyboard focus on any logo link: the comet re-sweeps once. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  :is(.brand, .ui-nav-logo, .ui-footer-logo):is(:hover, :focus-visible) .kn-sw { animation: kn-sweep 0.26s cubic-bezier(0.6, 0, 0.2, 1); }
+}
+
+/* Project cards (desktop hover): detection brackets lock on to the thumbnail, the same motif as the hero overlay. */
+.pc-media { position: relative; }
+.kn-det { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
+.kn-det path { fill: none; stroke: var(--t-accent); stroke-width: 2; stroke-linecap: square; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.kn-det g { transition: transform 0.18s var(--t-ease); }
+.kn-det .tl { transform: translate(-6px, -6px); }
+.kn-det .tr { transform: translate(6px, -6px); }
+.kn-det .br { transform: translate(6px, 6px); }
+.kn-det .bl { transform: translate(-6px, 6px); }
+.pc:is(:hover, :focus-within) .kn-det g { transform: none; }
+.pc:is(:hover, :focus-within) .kn-det path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.18s var(--t-ease); }
+@media (prefers-reduced-motion: reduce) { .kn-det g, .kn-det path { transition: none !important; } }
+
+/* Contact heading: its full stop is the logo's comet dot, sliding in when the section is reached. */
+.ct-title-2::after { content: ""; display: inline-block; width: 0.19em; height: 0.19em; margin-left: 0.05em; border-radius: 50%; background: var(--t-accent); }
+@media (prefers-reduced-motion: no-preference) {
+  /* state lives on the section: SplitText re-creates the heading's spans after its reveal */
+  html.kn-js .ct-title-2::after { transform: translateX(-0.4em); opacity: 0; transition: transform 0.3s var(--t-ease) 0.3s, opacity 0.2s linear 0.3s; }
+  html.kn-js .kn-in .ct-title-2::after { transform: none; opacity: 1; }
+}

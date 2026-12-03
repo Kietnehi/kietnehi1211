@@ -149,7 +149,7 @@ safe("motion", () => {
   /* --- hero: plays once, only while the first-visit preloader still covers the page --- */
   const pl = document.getElementById("preloader");
   if (pl && !root.classList.contains("no-loader") && getComputedStyle(pl).visibility !== "hidden") {
-    const delay = Math.max(0.05, 0.42 - performance.now() / 1000);
+    const delay = Math.max(0.05, 0.69 - performance.now() / 1000); // preloader fades from 0.62 s
     const q = (s) => document.querySelector(`#about ${s}`);
     const fades = [q(".hero-kicker"), q(".hero-role"), q(".hero-desc"), q(".hero-actions"), q(".hero-facts")].filter(Boolean);
     const title = q(".hero-title");

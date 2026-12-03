@@ -261,8 +261,8 @@
     document.body.classList.remove("loading");
     return;
   }
-  // --- Timing lives in CSS (enhance-top.css "kn-loader-out"): the wordmark fades out from 0.35 s and
-  //     is gone by ~0.6 s, even if this script is delayed by slow CDN assets. JS only cleans up. ---
+  // --- Timing lives in CSS (enhance-top.css "kn-loader-out"): the logo fades out from 0.62 s and
+  //     is gone by ~0.9 s, even if this script is delayed by slow CDN assets. JS only cleans up. ---
   let done = false;
   function finish() {
     if (done) return;
@@ -273,7 +273,7 @@
   }
   loader.addEventListener("animationend", (e) => { if (e.animationName === "kn-loader-out") finish(); });
   if (getComputedStyle(loader).visibility === "hidden") finish();
-  setTimeout(finish, 700); // cap when the CSS animation is unavailable
+  setTimeout(finish, 1000); // cap when the CSS animation is unavailable
 })();
 
 // ===== PROJECT PAGINATION =====
