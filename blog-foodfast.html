@@ -184,18 +184,7 @@
               <strong>FoodFast Drone Delivery</strong> là một hệ thống giao hàng bằng thiết bị bay không người lái (drone) hoàn chỉnh bao gồm 5 ứng dụng con chạy độc lập (monorepo). Nhằm mục tiêu tối ưu hóa vận hành thực tế, hệ thống đã được container hóa hoàn toàn bằng Docker, tích hợp quy trình phát triển và triển khai tự động qua CI/CD GitHub Actions lên đa nền tảng (AWS, Vercel, Railway), kiểm soát hệ thống real-time qua bộ đôi Prometheus + Grafana, và tự động hóa điều phối tài nguyên thông qua Kubernetes (K8s) Auto Scaling & Healing.
             </p>
 
-            <h2>1. Video Demo Hệ Thống</h2>
-            <p>
-              Trước khi đi sâu vào chi tiết kiến trúc kỹ thuật và hạ tầng DevOps, hãy cùng theo dõi video demo toàn bộ quy trình đặt hàng, điều hướng drone giao thức ăn real-time trong video dưới đây:
-            </p>
-            <div class="pg-figure my-6 border border-stone-200/80 dark:border-white/5 rounded-xl overflow-hidden bg-stone-900/5 dark:bg-stone-950/20 p-2">
-              <div class="video-container rounded-lg">
-                <iframe src="https://www.youtube.com/embed/vwBItmEOFMM" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-              </div>
-              <p class="text-center text-xs text-stone-400 mt-2 italic">Video 1: Demo các phân hệ ứng dụng và mô phỏng lộ trình bay của Drone giao hàng</p>
-            </div>
-
-            <h2>2. Kiến Trúc Giải Pháp & Cơ Sở Dữ Liệu</h2>
+            <h2>1. Kiến Trúc Giải Pháp & Cơ Sở Dữ Liệu</h2>
             <p>
               FoodFast được xây dựng dựa trên sự liên kết chặt chẽ của 5 phân hệ dịch vụ:
             </p>
@@ -221,7 +210,7 @@
               <p class="text-center text-xs text-stone-400 mt-2 italic">Hình 2: Sơ đồ thiết kế cơ sở dữ liệu Entity Relationship Diagram (ERD)</p>
             </div>
 
-            <h3>2.3 Thiết Kế Multi-Vendor & Quản Lý Nhiều Nhà Hàng</h3>
+            <h3>1.1 Thiết Kế Multi-Vendor & Quản Lý Nhiều Nhà Hàng</h3>
             <p>
               Hệ thống FoodFast áp dụng kiến trúc <strong>Multi-Tenant Shared Database</strong> để quản lý hàng trăm nhà hàng đồng thời trên cùng một cơ sở hạ tầng mà vẫn bảo đảm tính độc lập dữ liệu:
             </p>
@@ -231,7 +220,7 @@
               <li><strong>Báo cáo doanh thu biệt lập</strong>: Cổng nhà hàng sử dụng các pipeline aggregation của MongoDB để thống kê doanh thu, số đơn hoàn thành, tỷ lệ hủy đơn của riêng nhà hàng mình mà không ảnh hưởng tới hiệu năng tổng thể của cơ sở dữ liệu.</li>
             </ul>
 
-            <h3>2.4 Cơ Chế Real-Time (Socket.io) & Mô Phỏng Hành Trình Đội Bay Drone</h3>
+            <h3>1.2 Cơ Chế Real-Time (Socket.io) & Mô Phỏng Hành Trình Đội Bay Drone</h3>
             <p>
               Trọng tâm của tính năng giao hàng công nghệ cao trong FoodFast là sự kết hợp giữa giao thức WebSockets (Socket.io) và bộ mô phỏng tính toán động học (Kinematic Simulator):
             </p>
@@ -303,7 +292,7 @@
               ]'></div>
             </div>
 
-            <h2>3. Đóng Gói Toàn Diện Bằng Docker</h2>
+            <h2>2. Đóng Gói Toàn Diện Bằng Docker</h2>
             <p>
               Tất cả dịch vụ được đóng gói bằng <strong>Docker Multi-stage build</strong> giúp giảm dung lượng image tối đa và tăng tính bảo mật. Sử dụng <code>npm ci</code> cùng cờ <code>--ignore-scripts</code> đảm bảo thời gian cài đặt nhanh nhất và tránh chạy các shell script độc hại từ bên thứ ba.
             </p>
@@ -332,7 +321,7 @@ CMD ["node", "server.js"]</code></pre>
             </p>
             <pre><code class="language-bash">docker-compose up -d --build</code></pre>
 
-            <h2>4. Pipeline CI/CD Tự Động & Đa Nền Tảng (AWS, Vercel, Railway)</h2>
+            <h2>3. Pipeline CI/CD Tự Động & Đa Nền Tảng (AWS, Vercel, Railway)</h2>
             <p>
               Quy trình tích hợp và triển khai liên tục được tự động hóa qua GitHub Actions thông qua 3 pipeline chính:
             </p>
@@ -342,7 +331,7 @@ CMD ["node", "server.js"]</code></pre>
               <li><strong>deploy-production.yml</strong>: Tự động SSH vào máy chủ sản xuất, thực hiện kéo image mới và restart an toàn.</li>
             </ul>
 
-            <h3>4.1 Đi Sâu Vào Pipeline CI/CD Tiêu Chuẩn Doanh Nghiệp</h3>
+            <h3>3.1 Đi Sâu Vào Pipeline CI/CD Tiêu Chuẩn Doanh Nghiệp</h3>
             <p>
               Quy trình phát hành tự động của FoodFast được thiết kế để loại bỏ hoàn toàn các lỗi thủ công nhờ vào bộ ba GitHub Actions workflows tích hợp sâu:
             </p>
@@ -440,7 +429,7 @@ CMD ["node", "server.js"]</code></pre>
               </div>
             </div>
 
-            <h2>5. Hệ Thống Giám Sát Real-time (Prometheus + Grafana)</h2>
+            <h2>4. Hệ Thống Giám Sát Real-time (Prometheus + Grafana)</h2>
             <p>
               Để bảo đảm hệ thống vận hành trơn tru, bộ công cụ giám sát được tích hợp sâu vào mã nguồn:
             </p>
@@ -463,7 +452,7 @@ scrape_configs:
               Hệ thống cảnh báo (Alertmanager) được cấu hình tự động gửi thông báo khi phát hiện các bất thường: dịch vụ chết đột ngột (ServiceDown), CPU vượt ngưỡng 80% liên tục, thời gian phản hồi API quá 1 giây (HighAPILatency) hoặc số lượng drone khả dụng xuống mức báo động (&lt; 5).
             </p>
 
-            <h2>6. Điều Phối K8s: Auto Scaling & Auto Healing</h2>
+            <h2>5. Điều Phối K8s: Auto Scaling & Auto Healing</h2>
             <p>
               Khi dịch vụ được triển khai trên Kubernetes, tính năng tự động co giãn và tự chữa lành giúp duy trì sự ổn định tuyệt đối:
             </p>
@@ -504,7 +493,7 @@ spec:
               </p>
             </div>
 
-            <h2>7. Kết Luận & Bài Học Kinh Nghiệm</h2>
+            <h2>6. Kết Luận & Bài Học Kinh Nghiệm</h2>
             <p>
               Dự án FoodFast không chỉ là một ứng dụng giao hàng drone đơn thuần, mà là một bức tranh toàn cảnh về cách áp dụng các triết lý DevOps hiện đại vào môi trường microservices thực tế. Quá trình thiết kế hạ tầng này mang lại nhiều bài học giá trị:
             </p>
@@ -514,7 +503,7 @@ spec:
               <li><strong>Chiến lược CI/CD linh hoạt</strong>: Khả năng triển khai linh hoạt (từ docker-compose local, hybrid cloud đến Kubernetes production) giúp đẩy nhanh tốc độ kiểm thử và bàn giao sản phẩm.</li>
             </ul>
 
-            <h2>8. Tài Liệu Tham Khảo</h2>
+            <h2>7. Tài Liệu Tham Khảo</h2>
             <p>
               Các tài liệu chính thức được dùng để đối chiếu và hoàn thiện phần triển khai hạ tầng của FoodFast:
             </p>
@@ -548,18 +537,7 @@ spec:
               <strong>FoodFast Drone Delivery</strong> is a comprehensive drone-assisted food delivery platform structured as a monorepo consisting of 5 autonomous applications. Built for production-grade robustness and optimal resources operation, the system is fully containerized using Docker, integrated with automated CI/CD pipelines via GitHub Actions targeting multiple deployment modes (AWS, Vercel, Railway), observed in real-time using Prometheus + Grafana, and automatedly orchestrated under Kubernetes (K8s) Auto Scaling & Auto Healing.
             </p>
 
-            <h2>1. System Demo Video</h2>
-            <p>
-              Before diving deep into the technical architecture and DevOps configuration, check out the live demo showing customer ordering, real-time drone route planning, and navigation monitoring:
-            </p>
-            <div class="pg-figure my-6 border border-stone-200/80 dark:border-white/5 rounded-xl overflow-hidden bg-stone-900/5 dark:bg-stone-950/20 p-2">
-              <div class="video-container rounded-lg">
-                <iframe src="https://www.youtube.com/embed/vwBItmEOFMM" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-              </div>
-              <p class="text-center text-xs text-stone-400 mt-2 italic">Video 1: Platform modules walkthrough and drone delivery path simulation</p>
-            </div>
-
-            <h2>2. Solution Architecture & Database Design</h2>
+            <h2>1. Solution Architecture & Database Design</h2>
             <p>
               FoodFast is composed of five interconnected services working in unison:
             </p>
@@ -585,7 +563,7 @@ spec:
               <p class="text-center text-xs text-stone-400 mt-2 italic">Figure 2: Data model Entity Relationship Diagram (ERD)</p>
             </div>
 
-            <h3>2.3 Multi-Vendor Tenant Architecture</h3>
+            <h3>1.1 Multi-Vendor Tenant Architecture</h3>
             <p>
               FoodFast uses a <strong>Multi-Tenant Shared Database</strong> structure to handle hundreds of restaurants on the same cluster, while enforcing strict logical separation of tenant data:
             </p>
@@ -595,7 +573,7 @@ spec:
               <li><strong>Siloed Revenue Analytics</strong>: The restaurant dashboard aggregates metrics using MongoDB aggregation pipelines, querying only their own transaction logs to calculate revenue charts and order statistics without hitting other tenants' data pools.</li>
             </ul>
 
-            <h3>2.4 Real-time Synchronization (Socket.io) & Drone Simulation Engine</h3>
+            <h3>1.2 Real-time Synchronization (Socket.io) & Drone Simulation Engine</h3>
             <p>
               The key highlight of FoodFast's delivery pipeline is the integration of WebSockets (Socket.io) with an active physical simulation worker:
             </p>
@@ -667,7 +645,7 @@ spec:
               ]'></div>
             </div>
 
-            <h2>3. Package Everything in Docker</h2>
+            <h2>2. Package Everything in Docker</h2>
             <p>
               To ensure system predictability across environments, we utilize <strong>Docker Multi-stage builds</strong> to keep image sizes small while maintaining security. Running <code>npm ci</code> with <code>--ignore-scripts</code> minimizes installation times and mitigates the risk of malicious third-party post-install scripts.
             </p>
@@ -696,7 +674,7 @@ CMD ["node", "server.js"]</code></pre>
             </p>
             <pre><code class="language-bash">docker-compose up -d --build</code></pre>
 
-            <h2>4. Automated CI/CD & Deployments (AWS, Vercel, Railway)</h2>
+            <h2>3. Automated CI/CD & Deployments (AWS, Vercel, Railway)</h2>
             <p>
               The CI/CD pipeline, powered by GitHub Actions, is broken down into three specialized workflows:
             </p>
@@ -706,7 +684,7 @@ CMD ["node", "server.js"]</code></pre>
               <li><strong>deploy-production.yml</strong>: Connects to the host server via SSH to perform a zero-downtime rolling pull and deployment restart.</li>
             </ul>
 
-            <h3>4.1 Enterprise CI/CD Pipeline Breakdown</h3>
+            <h3>3.1 Enterprise CI/CD Pipeline Breakdown</h3>
             <p>
               FoodFast enforces fully automated, zero-human-intervention deployment flows using a suite of integrated GitHub Actions workflows:
             </p>
@@ -804,7 +782,7 @@ CMD ["node", "server.js"]</code></pre>
               </div>
             </div>
 
-            <h2>5. Real-time Monitoring & Observability (Prometheus + Grafana)</h2>
+            <h2>4. Real-time Monitoring & Observability (Prometheus + Grafana)</h2>
             <p>
               To keep tabs on the system's operational health, we configured an intensive observability stack:
             </p>
@@ -827,7 +805,7 @@ scrape_configs:
               Alertmanager rules are set up to trigger notifications for system anomalies: container health failures (ServiceDown), high average latencies (>1s), excessive HTTP errors (>5%), or critically low available drones (<5).
             </p>
 
-            <h2>6. Kubernetes Orchestration: Auto Scaling & Auto Healing</h2>
+            <h2>5. Kubernetes Orchestration: Auto Scaling & Auto Healing</h2>
             <p>
               When deployed under Kubernetes, the system handles fluctuations in traffic and faults automatically:
             </p>
@@ -868,7 +846,7 @@ spec:
               </p>
             </div>
 
-            <h2>7. Summary & Takeaways</h2>
+            <h2>6. Summary & Takeaways</h2>
             <p>
               FoodFast serves as a practical, production-level case study on applying modern DevOps patterns to a real-world microservices architecture. Key engineering takeaways include:
             </p>
@@ -878,7 +856,7 @@ spec:
               <li><strong>Flexible Deployment Pipelines</strong>: Supporting local docker-compose, hybrid platforms, and full Kubernetes deployments ensures development speed without sacrificing production stability.</li>
             </ul>
 
-            <h2>8. References</h2>
+            <h2>7. References</h2>
             <p>
               Official documentation used to validate the infrastructure and deployment approach in FoodFast:
             </p>
